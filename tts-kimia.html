@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d47a1">
+<title>TTS MEDIA AJAR KIMIA</title>
+<style>
+/* ===== Variabel warna & dasar ===== */
+:root{--p:#0d47a1;--p2:#1976d2;--a:#00acc1;--bg:#eaf3fc;--card:#fff;--tx:#17283b;--mut:#5b6b7d;--ok:#2e9e5b;--bad:#d64545;--akt:#ffe699;--sel:#ffb703;--cell:36px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== Header ===== */
+.hdr{background:linear-gradient(135deg,#0d47a1,#1e88e5 60%,#00acc1);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.logo{width:54px;height:54px;object-fit:contain;background:none;border-radius:0;padding:0;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.hdr h1{margin:0;font-size:clamp(17px,4.8vw,26px);letter-spacing:.5px;line-height:1.15}
+.hdr p{margin:3px 0 0;font-size:clamp(11px,3vw,13px);opacity:.95}
+
+main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:14px}
+.layar{display:none}
+.layar.aktif{display:block}
+.kartu{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(13,71,161,.12);margin-bottom:14px}
+.kartu h2{margin:0 0 10px;font-size:18px;color:var(--p)}
+
+/* ===== Form awal ===== */
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:600;font-size:13px;margin-bottom:4px;color:var(--mut)}
+.fld input{width:100%;padding:11px 12px;font-size:16px;border:2px solid #cfdcec;border-radius:10px;background:#fff;color:var(--tx)}
+.fld input:focus{outline:none;border-color:var(--p2)}
+.fld input[readonly]{background:#eef3f9;color:var(--mut)}
+.topik-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.topik-btn{display:flex;align-items:center;gap:10px;text-align:left;background:#f4f8fd;border:2px solid #d3e1f1;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;color:var(--tx);line-height:1.25}
+.topik-btn .ik{font-size:22px;flex:none}
+.topik-btn.on{background:#e3f0ff;border-color:var(--p2);box-shadow:0 0 0 2px rgba(25,118,210,.25)}
+.err{color:var(--bad);font-weight:600;min-height:20px;margin:6px 0}
+.baris-btn{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;flex:1;min-width:120px}
+.btn.pri{background:linear-gradient(135deg,#1565c0,#1e88e5);color:#fff;box-shadow:0 3px 8px rgba(21,101,192,.35)}
+.btn.sek{background:#e6eef8;color:var(--p)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bahaya{background:var(--bad);color:#fff}
+.btn:active{transform:scale(.98)}
+
+/* ===== Layar permainan ===== */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(13,71,161,.1)}
+.bar .info{font-size:12px;color:var(--mut);flex:1 1 100%}
+.chip{background:#e3f0ff;color:var(--p);font-weight:700;padding:6px 12px;border-radius:20px;font-size:14px}
+.chip.t{background:#fff3d6;color:#8a5a00}
+.tanya-box{background:linear-gradient(135deg,#fff8e1,#fff3c4);border:2px solid #ffd54f;border-radius:14px;padding:10px 12px;margin-bottom:10px;min-height:58px}
+.tanya-box b{color:#8a5a00}
+.grid-wrap{background:var(--card);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;overflow:auto;box-shadow:0 2px 8px rgba(13,71,161,.1)}
+.grid{display:grid;gap:2px;margin:0 auto;touch-action:manipulation}
+.kosong{width:var(--cell);height:var(--cell)}
+.petak{position:relative;width:var(--cell);height:var(--cell);background:#fff;border:2px solid #34506f;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.petak .no{position:absolute;top:0;left:2px;font-size:max(8px,calc(var(--cell)*.27));font-weight:700;color:#2b4a6b;line-height:1.1}
+.petak .huruf{font-size:calc(var(--cell)*.55);font-weight:800;color:#0d2a4a;line-height:1}
+.petak.aktif{background:var(--akt);border-color:#d99a00}
+.petak.sel{background:var(--sel);border-color:#b36b00;box-shadow:0 0 0 2px rgba(255,183,3,.5)}
+.petak.benar{background:#c9f2d6;border-color:var(--ok);cursor:default}
+.petak.salah{background:#ffd3d3;border-color:var(--bad);cursor:default}
+.petak.kunci{background:#eef2f6;border-color:#9fb0c3;cursor:default}
+.petak.kunci .huruf{color:#7d8fa3}
+.daftar{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:70px}
+@media(min-width:640px){.daftar{grid-template-columns:1fr 1fr}}
+.daftar h3{margin:0 0 6px;font-size:15px;color:var(--p)}
+.daftar ul{list-style:none;margin:0;padding:0}
+.soal-item{background:#fff;border:2px solid #e1ebf6;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px;cursor:pointer;display:flex;gap:6px}
+.soal-item.on{border-color:#d99a00;background:#fff8e1}
+.soal-item .cek{margin-left:auto;color:var(--ok);font-weight:800;visibility:hidden}
+.soal-item.terisi .cek{visibility:visible}
+.soal-item .n{font-weight:800;color:var(--p)}
+.footer-aksi{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -3px 12px rgba(0,0,0,.15);padding:8px 12px;display:flex;gap:10px;justify-content:center;z-index:20}
+.footer-aksi .btn{max-width:260px}
+
+/* ===== Popup / modal ===== */
+.overlay{position:fixed;inset:0;background:rgba(10,25,41,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.buka{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:14px 14px 16px;max-height:94vh;overflow:auto;animation:naik .18s ease-out}
+@keyframes naik{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:600px){.overlay{align-items:center}.sheet{border-radius:20px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.judul{font-weight:800;color:var(--p);font-size:16px}
+.x{border:none;background:#eef2f7;border-radius:50%;width:34px;height:34px;font-size:16px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:8px 0 0}
+.tab{border:2px solid #d3e1f1;background:#f4f8fd;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;color:var(--p)}
+.tab.on{background:var(--p2);border-color:var(--p2);color:#fff}
+.tanya{background:#fff8e1;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:14px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sl-h{width:36px;height:42px;border:2px solid #34506f;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#fff;color:#0d2a4a;cursor:pointer}
+.slot.cur .sl-h{background:var(--sel);border-color:#b36b00;box-shadow:0 0 0 3px rgba(255,183,3,.45)}
+.sl-r{border:none;background:#ffe3e3;color:var(--bad);border-radius:6px;width:26px;height:20px;font-size:13px;line-height:1;padding:0}
+.label{text-align:center;font-size:13px;color:var(--mut);margin:8px 0 6px}
+.opsi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.opsi button{height:52px;border:2px solid #bcd3ee;background:#f1f7ff;border-radius:12px;font-size:24px;font-weight:800;color:var(--p)}
+.opsi button.dp{background:#d9ebff;border-color:var(--p2)}
+.opsi button:active{background:var(--p2);color:#fff}
+.aksi{display:flex;gap:10px;margin-top:14px}
+.modal-tengah{text-align:center}
+.modal-tengah h3{margin:4px 0 8px;color:var(--p)}
+.stat-konfirm{display:flex;gap:10px;margin:10px 0}
+.stat-konfirm div{flex:1;border-radius:12px;padding:10px;font-weight:700}
+.sk-ya{background:#d9f5e3;color:#176b3a}
+.sk-tdk{background:#ffe6e6;color:#a32d2d}
+.sk-ya span,.sk-tdk span{display:block;font-size:26px}
+
+/* ===== Hasil ===== */
+.hasil-atas{text-align:center}
+.skor-bulat{width:130px;height:130px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--p2) calc(var(--s)*1%),#e3ecf7 0);display:flex;align-items:center;justify-content:center}
+.skor-bulat div{width:100px;height:100px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.skor-bulat b{font-size:34px;color:var(--p);line-height:1}
+.skor-bulat span{font-size:11px;color:var(--mut)}
+.motivasi{background:linear-gradient(135deg,#e8f5e9,#e0f7fa);border-radius:14px;padding:12px;margin:10px 0;font-weight:600}
+.motivasi .em{font-size:34px;display:block}
+.data-tabel{width:100%;border-collapse:collapse;margin:8px 0}
+.data-tabel td{padding:7px 4px;border-bottom:1px solid #e6edf6;font-size:14px}
+.data-tabel td:first-child{color:var(--mut);width:42%}
+.data-tabel td:last-child{font-weight:700}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.tiga div{border-radius:12px;padding:10px 4px;text-align:center;font-weight:700;font-size:12px}
+.tiga b{display:block;font-size:26px}
+.t-b{background:#d9f5e3;color:#176b3a}
+.t-s{background:#ffe6e6;color:#a32d2d}
+.t-k{background:#eef2f6;color:#4b5b6e}
+.rev-item{border-bottom:1px solid #e6edf6;padding:8px 0;font-size:13.5px}
+.rev-item .st{font-weight:800}
+.rev-item .st.b{color:var(--ok)}
+.rev-item .st.s{color:var(--bad)}
+.rev-item .st.k{color:#7d8fa3}
+
+/* ===== Materi ===== */
+.materi-full{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column}
+.materi-full.buka{display:flex}
+.materi-top{background:linear-gradient(135deg,#0d47a1,#1e88e5);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.materi-top h2{margin:0;font-size:15px;line-height:1.25}
+.materi-isi{flex:1;overflow:auto;padding:14px;max-width:820px;width:100%;margin:0 auto}
+.materi-isi .kartu h3{margin:0 0 6px;font-size:15px;color:var(--p)}
+.materi-isi p,.materi-isi li{font-size:14.5px;margin:4px 0}
+.materi-isi ul{padding-left:20px;margin:4px 0}
+.persamaan{background:#f3f8ff;border-left:4px solid var(--p2);padding:8px 10px;border-radius:6px;margin:6px 0;font-size:15px}
+sub,sup{font-size:.72em;line-height:0}
+.nuc{display:inline-flex;flex-direction:column;font-size:.7em;line-height:1.05;vertical-align:middle;margin-right:1px;text-align:right}
+
+.btn-back{background:#fff;color:var(--p);border:2px solid #cfdcec;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700;margin-bottom:10px;box-shadow:0 1px 4px rgba(13,71,161,.12)}
+.btn-back:active{transform:scale(.97)}
+.materi-top .btn-back{background:rgba(255,255,255,.22);color:#fff;border:none;margin:0;box-shadow:none;flex:none}
+.materi-top h2{flex:1}
+
+/* ===== Footer kredit ===== */
+.ftr{background:#0d2a4a;color:#cfe3fb;text-align:center;padding:12px 10px;font-size:13px;margin-top:auto}
+body.main-aktif .ftr{padding-bottom:70px}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER: logo + judul + kalimat perancang (kalimat dirender dari Base64) ===== -->
+<header class="hdr" id="hdr">
+  <img class="logo" id="logo" src="https://lh3.googleusercontent.com/d/1Tdg14mcPsiHvgiR7Zve9CjBHhfczrjtt" alt="Logo" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+  <div class="hdr-teks">
+    <h1>TTS MEDIA AJAR KIMIA</h1>
+    <p id="headerKredit"></p>
+  </div>
+</header>
+
+<main>
+  <!-- ===== LAYAR 1: Data peserta & pilih topik ===== -->
+  <section id="vMulai" class="layar aktif">
+    <div class="kartu">
+      <h2>📝 Data Peserta</h2>
+      <div class="fld"><label for="inNama">Nama</label><input id="inNama" type="text" placeholder="Tulis nama lengkap" maxlength="60" autocomplete="off"></div>
+      <div class="fld"><label for="inKelas">Kelas</label><input id="inKelas" type="text" placeholder="Contoh: X-1 / XI IPA 2" maxlength="20" autocomplete="off"></div>
+      <div class="fld"><label for="inMapel">Mata Pelajaran</label><input id="inMapel" type="text" value="Kimia" readonly></div>
+    </div>
+    <div class="kartu">
+      <h2>📚 Pilih Topik</h2>
+      <div class="topik-grid" id="topikGrid"></div>
+      <div class="err" id="pesanErr"></div>
+      <div class="baris-btn">
+        <button class="btn sek" id="btnMateriAwal">📖 Konsep Materi</button>
+        <button class="btn pri" id="btnMulai">▶ Mulai TTS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LAYAR 2: Permainan TTS ===== -->
+  <section id="vMain" class="layar">
+    <button class="btn-back" id="btnKembaliMain" type="button">← Kembali ke Halaman Awal</button>
+    <div class="bar">
+      <div class="info" id="infoPeserta"></div>
+      <span class="chip t">⏱ <span id="waktu">00:00</span></span>
+      <span class="chip">✔ Terjawab: <span id="cTerjawab">0</span>/<span id="cTotal">10</span></span>
+    </div>
+    <div class="tanya-box" id="boxTanya">Ketuk salah satu kotak pada TTS untuk melihat pertanyaan dan mengisi jawaban.</div>
+    <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+    <div class="daftar">
+      <div><h3>➡ Mendatar</h3><ul id="listA"></ul></div>
+      <div><h3>⬇ Menurun</h3><ul id="listD"></ul></div>
+    </div>
+    <div class="footer-aksi">
+      <button class="btn sek" id="btnMateriMain">📖 Materi</button>
+      <button class="btn ok" id="btnSelesai">✅ SELESAI</button>
+    </div>
+  </section>
+
+  <!-- ===== LAYAR 3: Hasil ===== -->
+  <section id="vHasil" class="layar">
+    <button class="btn-back" id="btnKembaliHasil" type="button">← Kembali ke Halaman Awal</button>
+    <div class="kartu hasil-atas">
+      <h2>🎉 Hasil TTS</h2>
+      <div class="skor-bulat" id="skorBulat"><div><b id="hSkor">0</b><span>SKOR</span></div></div>
+      <div class="motivasi" id="hMotivasi"></div>
+      <table class="data-tabel">
+        <tr><td>Nama</td><td id="hNama"></td></tr>
+        <tr><td>Kelas</td><td id="hKelas"></td></tr>
+        <tr><td>Mata Pelajaran</td><td>Kimia</td></tr>
+        <tr><td>Topik</td><td id="hTopik"></td></tr>
+        <tr><td>Durasi</td><td id="hDurasi"></td></tr>
+      </table>
+      <div class="tiga">
+        <div class="t-b"><b id="hBenar">0</b>Benar</div>
+        <div class="t-s"><b id="hSalah">0</b>Salah</div>
+        <div class="t-k"><b id="hKosong">0</b>Belum Dijawab</div>
+      </div>
+      <div class="baris-btn">
+        <button class="btn pri" id="btnUlang">🔄 Main Lagi (soal baru)</button>
+        <button class="btn sek" id="btnMateriHasil">📖 Konsep Materi</button>
+        <button class="btn sek" id="btnBeranda">🏠 Ganti Topik</button>
+      </div>
+    </div>
+    <div class="kartu">
+      <h2>🔍 Pembahasan</h2>
+      <div class="grid-wrap" style="box-shadow:none;padding:0"><div class="grid" id="gridHasil"></div></div>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FOOTER: kredit dirender dari Base64 (LOCK CREDIT) ===== -->
+<footer class="ftr" id="footerKredit"></footer>
+
+<!-- ===== Popup pilih huruf ===== -->
+<div class="overlay" id="popHuruf">
+  <div class="sheet">
+    <div class="sheet-head"><div class="judul" id="pJudul"></div><button class="x" id="pTutup" aria-label="Tutup">✕</button></div>
+    <div class="tabs" id="pTabs"></div>
+    <div class="tanya" id="pTanya"></div>
+    <div class="slots" id="pSlots"></div>
+    <div class="label" id="pLabel"></div>
+    <div class="opsi" id="pOpsi"></div>
+    <div class="aksi"><button class="btn sek" id="pBatal">Batal</button><button class="btn pri" id="pOk">OK</button></div>
+  </div>
+</div>
+
+<!-- ===== Konfirmasi selesai ===== -->
+<div class="overlay" id="popSelesai">
+  <div class="sheet modal-tengah">
+    <h3>Selesaikan TTS?</h3>
+    <div class="stat-konfirm">
+      <div class="sk-ya"><span id="kYa">0</span>Soal terjawab</div>
+      <div class="sk-tdk"><span id="kTdk">0</span>Belum terjawab</div>
+    </div>
+    <p id="kDetail" style="font-size:13px;color:var(--mut);margin:4px 0 10px"></p>
+    <p style="margin:0 0 4px">Setelah menekan <b>Ya, Selesai</b>, jawaban tidak dapat diubah lagi.</p>
+    <div class="aksi"><button class="btn sek" id="kBatal">Kembali</button><button class="btn ok" id="kYaBtn">Ya, Selesai</button></div>
+  </div>
+</div>
+
+<!-- ===== Konfirmasi kembali ke halaman awal ===== -->
+<div class="overlay" id="popKembali">
+  <div class="sheet modal-tengah">
+    <h3>Kembali ke halaman awal?</h3>
+    <p style="margin:4px 0 4px">TTS yang sedang dikerjakan akan dihentikan dan jawaban tidak disimpan.</p>
+    <div class="aksi"><button class="btn sek" id="bBatal">Lanjut Mengerjakan</button><button class="btn bahaya" id="bYa">Ya, Kembali</button></div>
+  </div>
+</div>
+
+<!-- ===== Halaman konsep materi ===== -->
+<div class="materi-full" id="popMateri">
+  <div class="materi-top"><button class="btn-back" id="mKembali" type="button">← Kembali</button><h2 id="mJudul"></h2><button class="x" id="mTutup" aria-label="Tutup">✕</button></div>
+  <div class="materi-isi" id="mIsi"></div>
+</div>
+
+<script>
+/* =====================================================================
+   BAGIAN 1 — DATABASE TTS & MATERI (10 topik x 100 kata kunci)
+   Format kata: "JAWABAN|Petunjuk/pertanyaan" (jawaban huruf kapital tanpa spasi)
+   ===================================================================== */
+// <DATA>
+const TOPIK=[
+{id:'t1',nama:'PENGENALAN ILMU KIMIA',ikon:'🧪',
+materi:`<div class="kartu"><h3>Apa itu Kimia?</h3><p>Kimia adalah ilmu yang mempelajari <b>materi</b>: susunan, sifat, perubahan, dan energi yang menyertainya.</p></div>
+<div class="kartu"><h3>Cabang Ilmu Kimia</h3><ul><li>Kimia organik (senyawa karbon) dan anorganik</li><li>Kimia analitik, kimia fisik, dan biokimia</li></ul></div>
+<div class="kartu"><h3>Metode Ilmiah</h3><p>Rumusan masalah → hipotesis → eksperimen → data → kesimpulan.</p></div>
+<div class="kartu"><h3>Keselamatan Kerja</h3><p>Gunakan APD (jas lab, kacamata, masker, sarung tangan), baca label bahaya, dan buang limbah sesuai aturan.</p></div>
+<div class="kartu"><h3>Satuan SI</h3><p>Panjang (m), massa (kg), waktu (s), suhu (K), jumlah zat (mol).</p><div class="persamaan">Contoh: air = H<sub>2</sub>O; garam dapur = NaCl; CO<sub>2</sub> = karbon dioksida</div></div>`,
+data:[
+"KIMIA|Ilmu yang mempelajari materi, sifat, struktur, dan perubahannya",
+"MATERI|Segala sesuatu yang bermassa dan menempati ruang",
+"ATOM|Partikel terkecil penyusun unsur",
+"UNSUR|Zat tunggal yang tidak dapat diuraikan secara kimia",
+"SENYAWA|Zat murni dari gabungan unsur dengan perbandingan tetap",
+"CAMPURAN|Gabungan dua zat atau lebih tanpa perbandingan tetap",
+"MOLEKUL|Gabungan dua atau lebih atom yang terikat",
+"LARUTAN|Campuran homogen antara pelarut dan zat terlarut",
+"PELARUT|Komponen terbanyak dalam suatu larutan",
+"HOMOGEN|Campuran yang tampak serba sama",
+"HETEROGEN|Campuran yang komponennya masih terlihat berbeda",
+"LABORATORIUM|Tempat melakukan praktikum dan percobaan",
+"EKSPERIMEN|Percobaan untuk menguji dugaan",
+"HIPOTESIS|Jawaban sementara atas rumusan masalah",
+"VARIABEL|Faktor yang dapat berubah dalam percobaan",
+"DATA|Hasil pengamatan atau pengukuran",
+"OBSERVASI|Kegiatan mengamati dengan cermat",
+"KESIMPULAN|Pernyataan akhir dari hasil percobaan",
+"LAPORAN|Tulisan hasil praktikum",
+"METODE|Langkah sistematis dalam penelitian",
+"BURET|Alat gelas berskala untuk titrasi",
+"PIPET|Alat pemindah cairan dalam jumlah kecil",
+"ERLENMEYER|Labu berbentuk kerucut",
+"BEAKER|Gelas kimia dalam bahasa Inggris",
+"TERMOMETER|Alat pengukur suhu",
+"NERACA|Alat pengukur massa",
+"CAWAN|Wadah kecil tahan panas untuk menguapkan larutan",
+"SPATULA|Alat pengambil zat padat",
+"STATIF|Penyangga buret",
+"CORONG|Alat bantu menuang cairan ke mulut sempit",
+"MORTIR|Lumpang kimia penumbuk zat padat",
+"ALU|Pasangan mortir untuk menumbuk",
+"DESIKATOR|Wadah kedap untuk menyimpan zat agar tetap kering",
+"BUNSEN|Pembakar gas laboratorium",
+"APD|Singkatan alat pelindung diri",
+"MASKER|Pelindung hidung dan mulut dari uap",
+"KACAMATA|Pelindung mata dari percikan bahan kimia",
+"JASLAB|Pakaian pelindung saat praktikum",
+"KOROSIF|Sifat bahan yang merusak logam dan kulit",
+"TOKSIK|Sifat bahan yang beracun",
+"EKSPLOSIF|Sifat bahan yang mudah meledak",
+"IRITASI|Rasa perih pada kulit akibat bahan kimia",
+"LIMBAH|Sisa bahan yang harus dikelola agar tidak mencemari",
+"LABEL|Keterangan bahaya pada kemasan bahan kimia",
+"ORGANIK|Cabang kimia yang mengkaji senyawa karbon",
+"ANORGANIK|Cabang kimia yang mengkaji senyawa bukan karbon",
+"BIOKIMIA|Cabang kimia tentang proses kimia dalam makhluk hidup",
+"ANALITIK|Cabang kimia penentu jenis dan kadar zat",
+"KUALITATIF|Analisis untuk mengetahui jenis zat",
+"KUANTITATIF|Analisis untuk mengetahui jumlah zat",
+"LAVOISIER|Bapak kimia modern asal Prancis",
+"DALTON|Ilmuwan pencetus teori atom modern pertama",
+"MENDELEEV|Penyusun tabel periodik berdasarkan massa atom",
+"AVOGADRO|Ilmuwan pemilik nama tetapan jumlah partikel dalam satu mol",
+"BOYLE|Robert ..., penemu hukum gas tekanan dan volume",
+"CURIE|Marie ..., penemu polonium dan radium",
+"MASSA|Besaran yang diukur dengan neraca",
+"VOLUME|Ruang yang ditempati suatu zat",
+"SUHU|Derajat panas atau dinginnya suatu benda",
+"KELVIN|Satuan SI untuk suhu",
+"KILOGRAM|Satuan SI untuk massa",
+"SEKON|Satuan SI untuk waktu",
+"METER|Satuan SI untuk panjang",
+"MOL|Satuan SI untuk jumlah zat",
+"LITER|Satuan umum untuk volume cairan",
+"DENSITAS|Massa jenis suatu zat",
+"BESARAN|Sesuatu yang dapat diukur dan memiliki satuan",
+"SATUAN|Pembanding standar dalam pengukuran",
+"AKURASI|Ketepatan hasil ukur terhadap nilai sebenarnya",
+"PRESISI|Ketelitian hasil pengukuran berulang",
+"INDUSTRI|Bidang produksi massal yang memakai prinsip kimia",
+"PERTANIAN|Bidang yang memakai pupuk dan pestisida",
+"PUPUK|Zat penyubur tanaman",
+"FARMASI|Bidang pembuatan dan peracikan obat",
+"OBAT|Zat penyembuh penyakit",
+"SABUN|Pembersih hasil reaksi penyabunan lemak",
+"DETERGEN|Pembersih sintetis",
+"PLASTIK|Polimer sintetis untuk kemasan",
+"POLIMER|Molekul raksasa dari banyak monomer",
+"PENGAWET|Zat tambahan agar makanan tidak cepat busuk",
+"PEWARNA|Zat tambahan pemberi warna pada makanan",
+"PEMANIS|Zat tambahan pemberi rasa manis",
+"TEKNOLOGI|Penerapan ilmu untuk membuat alat dan solusi",
+"INOVASI|Pembaruan atau penemuan gagasan baru",
+"SIFAT|Ciri khas suatu zat",
+"WUJUD|Bentuk zat: padat, cair, atau gas",
+"LOGAM|Unsur berkilap dan penghantar listrik yang baik",
+"NONLOGAM|Unsur yang umumnya rapuh dan bukan penghantar baik",
+"METALOID|Unsur bersifat antara logam dan nonlogam",
+"REAKSI|Proses perubahan zat menjadi zat baru",
+"ENERGI|Kemampuan melakukan kerja",
+"KALOR|Energi panas yang berpindah karena beda suhu",
+"PRODUK|Zat hasil suatu reaksi",
+"PEREAKSI|Zat yang bereaksi",
+"KATALIS|Zat pemercepat reaksi yang tidak habis bereaksi",
+"INDIKATOR|Zat penunjuk sifat asam atau basa lewat perubahan warna",
+"TITRASI|Cara menentukan kadar larutan dengan larutan standar",
+"FILTRASI|Pemisahan padatan dari cairan dengan penyaring",
+"DESTILASI|Pemisahan berdasarkan perbedaan titik didih",
+"KRISTALISASI|Pembentukan kristal dari larutan jenuh"
+]},
+{id:'t2',nama:'KIMIA LINGKUNGAN',ikon:'🌍',
+materi:`<div class="kartu"><h3>Pencemaran Udara</h3><ul><li>Polutan: CO, CO<sub>2</sub>, SO<sub>2</sub>, NO<sub>x</sub>, CFC, dan partikulat.</li><li>Efek rumah kaca: CO<sub>2</sub> dan CH<sub>4</sub> menahan panas bumi.</li><li>CFC merusak lapisan ozon (O<sub>3</sub>).</li></ul></div>
+<div class="kartu"><h3>Hujan Asam</h3><p>Hujan dengan pH &lt; 5,6 akibat SO<sub>2</sub> dan NO<sub>x</sub>.</p><div class="persamaan">SO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>3</sub><br>2SO<sub>2</sub> + O<sub>2</sub> + 2H<sub>2</sub>O → 2H<sub>2</sub>SO<sub>4</sub></div></div>
+<div class="kartu"><h3>Pencemaran Air</h3><ul><li>Eutrofikasi: kelebihan NO<sub>3</sub><sup>−</sup> dan PO<sub>4</sub><sup>3−</sup> memicu ledakan alga.</li><li>Logam berat (Hg, Pb, Cd) menumpuk dalam rantai makanan (bioakumulasi).</li><li>Indikator: BOD, COD, pH, kekeruhan.</li></ul></div>
+<div class="kartu"><h3>Limbah &amp; Solusi</h3><p>Sampah organik (kompos, biogas) dan anorganik (daur ulang). Prinsip 3R: <i>reduce, reuse, recycle</i>. Terapkan kimia hijau, IPAL, dan energi terbarukan.</p></div>`,
+data:[
+"LINGKUNGAN|Segala sesuatu di sekitar makhluk hidup",
+"PENCEMARAN|Masuknya zat berbahaya ke dalam lingkungan",
+"POLUSI|Sinonim pencemaran",
+"POLUTAN|Zat penyebab pencemaran",
+"UDARA|Campuran gas yang kita hirup",
+"AIR|Pelarut universal",
+"TANAH|Lapisan bumi tempat tumbuhan berakar",
+"LIMBAH|Sisa buangan hasil kegiatan manusia",
+"SAMPAH|Barang buangan padat rumah tangga",
+"KOMPOS|Pupuk dari pembusukan sampah organik",
+"ORGANIK|Jenis sampah yang mudah membusuk",
+"ANORGANIK|Jenis sampah yang sulit terurai, misalnya plastik",
+"DAURULANG|Mengolah sampah menjadi barang baru",
+"SMOG|Kabut asap dari campuran asap dan kabut",
+"METANA|Gas rawa CH₄ penyebab efek rumah kaca",
+"OZON|Lapisan gas O₃ pelindung bumi dari sinar UV",
+"CFC|Singkatan klorofluorokarbon, perusak lapisan ozon",
+"RADIASI|Pancaran energi, misalnya sinar UV",
+"HUJANASAM|Hujan dengan pH di bawah 5,6",
+"ASAM|Zat bersifat masam dengan pH rendah",
+"SULFUR|Nama unsur dengan lambang S",
+"NITROGEN|Unsur dominan di udara (sekitar 78%)",
+"OKSIGEN|Gas yang kita butuhkan untuk bernapas",
+"EUTROFIKASI|Pengayaan nutrien berlebih di perairan",
+"ALGA|Ganggang yang tumbuh berlebihan pada eutrofikasi",
+"DETERGEN|Pembersih yang mengandung fosfat penyubur alga",
+"FOSFAT|Ion PO₄³⁻ dari pupuk dan detergen",
+"NITRAT|Ion NO₃⁻ dari pupuk yang mencemari air tanah",
+"PESTISIDA|Zat pembasmi hama",
+"INSEKTISIDA|Pembasmi serangga",
+"HERBISIDA|Pembasmi gulma",
+"DDT|Insektisida yang sulit terurai dan menumpuk di rantai makanan",
+"MERKURI|Logam cair beracun penyebab penyakit Minamata",
+"RAKSA|Nama lain merkuri",
+"TIMBAL|Logam berat dengan lambang Pb",
+"KADMIUM|Logam berat penyebab penyakit itai-itai",
+"ARSEN|Unsur beracun yang dapat mencemari air tanah",
+"BIOAKUMULASI|Penumpukan zat beracun dalam tubuh makhluk hidup",
+"BIODEGRADASI|Penguraian zat oleh mikroorganisme",
+"BAKTERI|Mikroorganisme pengurai bahan organik",
+"PENGURAI|Organisme yang menguraikan sisa makhluk hidup",
+"IPAL|Singkatan instalasi pengolahan air limbah",
+"DEKOMPOSISI|Penguraian bahan organik",
+"BOD|Singkatan kebutuhan oksigen biokimia",
+"KEKERUHAN|Tingkat keruhnya air",
+"SALINITAS|Kadar garam dalam air",
+"KESADAHAN|Kandungan ion kalsium dan magnesium dalam air",
+"KAPORIT|Senyawa klor untuk mendisinfeksi air",
+"KLORIN|Gas Cl₂ yang dipakai membunuh kuman dalam air",
+"DESINFEKSI|Proses membunuh kuman",
+"KOAGULASI|Penggumpalan partikel koloid",
+"TAWAS|Zat penjernih air",
+"ENDAPAN|Zat padat yang mengendap di dasar",
+"ARANG|Bahan penyerap bau dan racun",
+"ADSORPSI|Penyerapan zat pada permukaan padatan",
+"KNALPOT|Saluran pembuangan gas sisa mesin kendaraan",
+"BENSIN|Bahan bakar kendaraan hasil penyulingan minyak bumi",
+"SOLAR|Bahan bakar mesin diesel",
+"BATUBARA|Bahan bakar fosil padat berwarna hitam",
+"FOSIL|Jenis bahan bakar dari sisa makhluk purba",
+"BIODIESEL|Bahan bakar nabati pengganti solar",
+"BIOGAS|Gas hasil fermentasi kotoran dan sampah",
+"ETANOL|Alkohol sebagai bahan bakar nabati",
+"TERBARUKAN|Sumber energi yang tidak habis dipakai",
+"SURYA|Energi yang berasal dari matahari",
+"ANGIN|Sumber energi penggerak turbin pembangkit listrik",
+"KARBON|Unsur penyusun senyawa organik, lambang C",
+"KIMIAHIJAU|Prinsip kimia yang ramah lingkungan",
+"LESTARI|Keadaan lingkungan yang terjaga kelestariannya",
+"EMISI|Gas buangan yang dilepas ke atmosfer",
+"ATMOSFER|Lapisan gas yang menyelimuti bumi",
+"TROPOSFER|Lapisan atmosfer paling bawah",
+"STRATOSFER|Lapisan atmosfer tempat ozon berada",
+"IKLIM|Kondisi cuaca dalam jangka panjang",
+"HUTAN|Paru-paru dunia",
+"FOTOSINTESIS|Proses tumbuhan membuat makanan dengan bantuan cahaya",
+"KLOROFIL|Zat hijau daun",
+"MIKROPLASTIK|Serpihan plastik berukuran sangat kecil",
+"STIROFOM|Gabus kemasan makanan yang sulit terurai",
+"PERAIRAN|Wilayah air seperti laut, sungai, dan danau",
+"LAUT|Perairan luas bergaram",
+"SUNGAI|Aliran air alami menuju laut",
+"MINYAK|Cairan fosil yang dapat tumpah di laut",
+"RADIOAKTIF|Zat yang memancarkan radiasi",
+"BELERANG|Nama lain sulfur",
+"MONOKSIDA|Jenis oksida dengan satu atom oksigen",
+"REDUCE|Prinsip 3R: mengurangi (bahasa Inggris)",
+"REUSE|Prinsip 3R: memakai kembali (bahasa Inggris)",
+"RECYCLE|Prinsip 3R: mendaur ulang (bahasa Inggris)",
+"BAKUMUTU|Batas kadar zat pencemar yang diperbolehkan",
+"PEMANASAN|Peningkatan suhu rata-rata bumi (... global)",
+"ABU|Sisa pembakaran padat",
+"ASAP|Hasil pembakaran yang terlihat di udara",
+"BAU|Pencemaran yang dapat dicium",
+"BISING|Suara keras yang mengganggu dan mencemari",
+"PANAS|Pencemaran ... karena limbah bersuhu tinggi",
+"KOTORAN|Limbah ternak",
+"ENZIM|Biokatalis pada peruraian limbah",
+"LUMPUR|Endapan padat dari limbah cair",
+"PLASTIK|Sampah anorganik dari polimer sintetis"
+]},
+{id:'t3',nama:'MATERI DAN PERUBAHANNYA',ikon:'⚗️',
+materi:`<div class="kartu"><h3>Wujud Zat &amp; Perubahannya</h3><p>Padat, cair, gas (dan plasma). Perubahan wujud: melebur, membeku, menguap, mengembun, menyublim, dan deposisi.</p></div>
+<div class="kartu"><h3>Perubahan Fisika vs Kimia</h3><ul><li><b>Fisika:</b> tidak terbentuk zat baru (es mencair).</li><li><b>Kimia:</b> terbentuk zat baru; cirinya endapan, gas, perubahan warna, bau, atau suhu.</li></ul><div class="persamaan">4Fe + 3O<sub>2</sub> → 2Fe<sub>2</sub>O<sub>3</sub> (perkaratan)</div></div>
+<div class="kartu"><h3>Klasifikasi Materi</h3><p>Zat tunggal (unsur &amp; senyawa) dan campuran (homogen &amp; heterogen). Koloid berada di antara larutan dan suspensi (efek Tyndall).</p></div>
+<div class="kartu"><h3>Pemisahan Campuran</h3><p>Filtrasi, destilasi, kristalisasi, kromatografi, sublimasi, ekstraksi, dekantasi, dan sentrifugasi.</p></div>`,
+data:[
+"MATERI|Segala sesuatu yang bermassa dan menempati ruang",
+"WUJUD|Bentuk zat: padat, cair, atau gas",
+"PADAT|Wujud zat dengan bentuk dan volume tetap",
+"CAIR|Wujud zat dengan volume tetap tetapi bentuk berubah",
+"GAS|Wujud zat yang mengisi seluruh ruang wadahnya",
+"PLASMA|Wujud zat berupa gas terionisasi",
+"MELEBUR|Perubahan wujud dari padat menjadi cair",
+"MEMBEKU|Perubahan wujud dari cair menjadi padat",
+"MENGUAP|Perubahan wujud dari cair menjadi gas",
+"MENGEMBUN|Perubahan wujud dari gas menjadi cair",
+"MENYUBLIM|Perubahan wujud dari padat langsung menjadi gas",
+"DEPOSISI|Perubahan wujud dari gas langsung menjadi padat",
+"SUBLIMASI|Peristiwa menyublim",
+"KONDENSASI|Nama lain pengembunan",
+"EVAPORASI|Nama lain penguapan",
+"FISIK|Jenis perubahan yang tidak membentuk zat baru",
+"KIMIAWI|Jenis perubahan yang membentuk zat baru",
+"REAKSI|Proses terjadinya perubahan kimia",
+"ENDAPAN|Zat padat yang terbentuk dalam larutan akibat reaksi",
+"GELEMBUNG|Tanda terbentuknya gas pada suatu reaksi",
+"WARNA|Salah satu ciri terjadinya perubahan kimia",
+"BAU|Ciri reaksi kimia yang dapat dicium",
+"KARAT|Hasil perkaratan besi",
+"PERKARATAN|Perubahan kimia besi bereaksi dengan oksigen dan air",
+"PEMBAKARAN|Reaksi zat dengan oksigen disertai api",
+"PEMBUSUKAN|Peruraian bahan organik oleh mikroba",
+"FERMENTASI|Peragian gula menjadi alkohol",
+"PELAPUKAN|Hancurnya kayu secara kimia dan biologi",
+"BENTUK|Salah satu sifat fisik zat",
+"KELARUTAN|Kemampuan zat untuk melarut",
+"KEKERASAN|Sifat fisik yang menunjukkan ketahanan terhadap goresan",
+"DIDIH|Titik ... adalah suhu cairan mendidih",
+"MENDIDIH|Penguapan seluruh bagian cairan pada suhu tertentu",
+"LEBUR|Titik ... adalah suhu padatan mulai mencair",
+"MASSA|Ukuran jumlah materi",
+"VOLUME|Ruang yang ditempati materi",
+"DENSITAS|Perbandingan massa terhadap volume",
+"KEREAKTIFAN|Kemudahan suatu zat untuk bereaksi",
+"ASAM|Zat berasa masam yang mengubah lakmus biru menjadi merah",
+"BASA|Zat berasa pahit dan licin, lawan asam",
+"GARAM|Hasil reaksi asam dengan basa",
+"INTENSIF|Sifat yang tidak bergantung pada jumlah zat",
+"EKSTENSIF|Sifat yang bergantung pada jumlah zat",
+"MURNI|Zat yang komposisinya seragam dan tetap",
+"CAMPURAN|Gabungan dua zat atau lebih tanpa perbandingan tetap",
+"KOLOID|Campuran dengan ukuran partikel di antara larutan dan suspensi",
+"SUSPENSI|Campuran heterogen yang partikelnya mengendap jika didiamkan",
+"EMULSI|Koloid cair dalam cair, contohnya susu",
+"BUIH|Koloid gas dalam cair, contohnya busa sabun",
+"AEROSOL|Koloid padat atau cair dalam gas, contohnya kabut",
+"SOL|Koloid padat dalam cair, contohnya tinta",
+"GEL|Koloid cair dalam padat, contohnya agar-agar",
+"TYNDALL|Efek ... adalah penghamburan cahaya oleh koloid",
+"BROWN|Gerak ... adalah gerak zig-zag partikel koloid",
+"FILTRASI|Pemisahan dengan penyaringan",
+"DESTILASI|Pemisahan berdasarkan perbedaan titik didih",
+"KROMATOGRAFI|Pemisahan berdasarkan perbedaan kecepatan merambat",
+"EKSTRAKSI|Penarikan zat tertentu menggunakan pelarut",
+"DEKANTASI|Memisahkan cairan dari endapan dengan menuangkan",
+"SENTRIFUGASI|Pemisahan dengan gaya putar",
+"PENGAYAKAN|Pemisahan berdasarkan ukuran partikel",
+"MAGNET|Alat pemisah besi dari campuran",
+"KRISTALISASI|Pembentukan kristal dari larutan jenuh",
+"ENERGI|Kemampuan melakukan kerja",
+"KALOR|Energi panas yang berpindah",
+"EKSOTERM|Reaksi yang melepaskan kalor",
+"ENDOTERM|Reaksi yang menyerap kalor",
+"UNSUR|Zat tunggal yang tidak dapat diuraikan lagi",
+"SENYAWA|Gabungan unsur dengan perbandingan tetap",
+"ATOM|Partikel terkecil unsur",
+"MOLEKUL|Gabungan beberapa atom",
+"LOGAM|Unsur berkilap dan menghantar listrik",
+"NONLOGAM|Unsur yang tidak berkilap dan rapuh",
+"KRISTAL|Padatan dengan susunan partikel teratur",
+"AMORF|Padatan dengan susunan partikel tidak teratur",
+"PARTIKEL|Bagian sangat kecil penyusun materi",
+"RENGGANG|Susunan partikel gas yang berjauhan",
+"UAP|Wujud gas dari air",
+"EMBUN|Tetesan air akibat pengembunan uap",
+"KABUT|Koloid tetesan air dalam udara",
+"NAFTALENA|Kapur barus yang mudah menyublim",
+"LILIN|Mencair saat dipanaskan dan membeku saat dingin",
+"KERTAS|Berubah menjadi abu ketika dibakar",
+"ABU|Sisa pembakaran berupa serbuk",
+"ASAP|Hasil pembakaran tidak sempurna",
+"GOSONG|Hasil perubahan kimia ketika makanan terbakar",
+"TELUR|Perubahan kimia terjadi saat ... direbus hingga matang",
+"NASI|Hasil perubahan kimia dari beras yang dimasak",
+"AIR|Zat yang dapat berwujud padat, cair, dan gas pada suhu bumi",
+"ROTI|Mengembang akibat gas hasil fermentasi ragi",
+"RAGI|Mikroorganisme untuk fermentasi roti",
+"TAPE|Makanan hasil fermentasi singkong",
+"CUKA|Hasil fermentasi alkohol menjadi asam asetat",
+"SUSU|Contoh emulsi alami",
+"KEJU|Contoh perubahan kimia dari susu",
+"BENSIN|Cairan mudah menguap dan terbakar",
+"ALKOHOL|Cairan yang cepat menguap",
+"BEKU|Titik ... adalah suhu cairan menjadi padat",
+"ZAT|Segala bentuk materi dengan komposisi tertentu",
+"PEMBEKUAN|Proses cair menjadi padat"
+]},
+{id:'t4',nama:'STRUKTUR ATOM DAN SPU',ikon:'⚛️',
+materi:`<div class="kartu"><h3>Partikel Penyusun Atom</h3><p>Proton (+) dan neutron (0) berada di inti; elektron (−) mengelilingi inti.</p><div class="persamaan"><span class="nuc"><span>A</span><span>Z</span></span>X &nbsp;→ A = nomor massa = p + n; Z = nomor atom = jumlah proton</div></div>
+<div class="kartu"><h3>Perkembangan Model Atom</h3><p>Dalton → Thomson → Rutherford → Bohr → mekanika kuantum.</p></div>
+<div class="kartu"><h3>Konfigurasi Elektron</h3><p>Urutan: 1s 2s 2p 3s 3p 4s 3d ... (prinsip Aufbau, larangan Pauli, aturan Hund).</p><div class="persamaan">Na (Z = 11): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup><br>Cl (Z = 17): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>5</sup></div></div>
+<div class="kartu"><h3>Isotop, Isobar, Isoton</h3><ul><li>Isotop: Z sama; Isobar: A sama; Isoton: jumlah neutron sama.</li></ul></div>
+<div class="kartu"><h3>Sistem Periodik Unsur</h3><p>Golongan (kolom) ditentukan elektron valensi; periode (baris) oleh jumlah kulit. Sifat periodik: jari-jari atom, energi ionisasi, afinitas elektron, dan keelektronegatifan.</p></div>`,
+data:[
+"ATOM|Satuan terkecil unsur",
+"PROTON|Partikel bermuatan positif di dalam inti",
+"NEUTRON|Partikel tanpa muatan di dalam inti",
+"ELEKTRON|Partikel bermuatan negatif yang mengelilingi inti",
+"INTI|Pusat atom yang bermuatan positif",
+"KULIT|Lintasan elektron mengelilingi inti",
+"ORBITAL|Daerah kebolehjadian menemukan elektron",
+"SUBKULIT|Bagian dari kulit: s, p, d, f",
+"NUKLEON|Sebutan untuk proton dan neutron dalam inti",
+"DALTON|Pencetus teori atom sebagai bola pejal",
+"THOMSON|Penemu elektron, model atom roti kismis",
+"RUTHERFORD|Penemu inti atom melalui hamburan sinar alfa",
+"BOHR|Pencetus model atom dengan kulit berenergi tertentu",
+"SCHRODINGER|Pencetus persamaan gelombang untuk model atom mekanika kuantum",
+"CHADWICK|Penemu neutron",
+"MILLIKAN|Penentu muatan elektron melalui percobaan tetes minyak",
+"GOLDSTEIN|Penemu sinar anode (proton)",
+"KATODA|Elektrode negatif tabung sinar tempat sinar berasal",
+"NOMORATOM|Jumlah proton dalam inti atom",
+"NOMORMASSA|Jumlah proton dan neutron",
+"ISOTOP|Atom unsur sama dengan nomor massa berbeda",
+"ISOBAR|Atom berbeda unsur dengan nomor massa sama",
+"ISOTON|Atom berbeda dengan jumlah neutron sama",
+"ISOELEKTRON|Spesies dengan jumlah elektron sama",
+"ION|Atom atau gugus atom yang bermuatan",
+"KATION|Ion bermuatan positif",
+"ANION|Ion bermuatan negatif",
+"MUATAN|Sifat listrik partikel",
+"KUANTUM|Bilangan ... menyatakan kedudukan elektron",
+"AUFBAU|Prinsip pengisian elektron dari energi terendah",
+"PAULI|Larangan dua elektron memiliki empat bilangan kuantum sama",
+"HUND|Aturan pengisian orbital setengah penuh terlebih dahulu",
+"VALENSI|Elektron pada kulit terluar",
+"KONFIGURASI|Susunan elektron dalam atom",
+"SPIN|Bilangan kuantum arah putaran elektron",
+"MAGNETIK|Bilangan kuantum yang menyatakan orientasi orbital",
+"AZIMUT|Nama lain bilangan kuantum ... untuk bentuk orbital (l)",
+"UTAMA|Bilangan kuantum ... (n) menyatakan kulit",
+"PERIODIK|Berulang secara teratur",
+"GOLONGAN|Lajur vertikal dalam tabel periodik",
+"PERIODE|Lajur horizontal dalam tabel periodik",
+"BLOK|Pengelompokan unsur menurut subkulit terakhir",
+"LOGAM|Unsur yang cenderung melepas elektron",
+"NONLOGAM|Unsur yang cenderung menerima elektron",
+"METALOID|Unsur berciri antara logam dan nonlogam",
+"MULIA|Gas ... berada di golongan VIIIA",
+"ALKALI|Logam golongan IA",
+"ALKALITANAH|Logam golongan IIA",
+"HALOGEN|Unsur golongan VIIA",
+"TRANSISI|Unsur-unsur blok d",
+"LANTANIDA|Deret unsur blok f setelah lantanum",
+"AKTINIDA|Deret unsur blok f setelah aktinium",
+"JARIJARI|Jarak inti ke kulit terluar atom",
+"AFINITAS|... elektron: energi saat atom menerima elektron",
+"IONISASI|Proses pelepasan elektron dari atom",
+"PAULING|Pencetus skala keelektronegatifan",
+"MENDELEEV|Penyusun tabel periodik berdasarkan massa atom",
+"MOSELEY|Penyusun tabel periodik berdasarkan nomor atom",
+"HIDROGEN|Unsur teringan, lambang H",
+"HELIUM|Gas mulia teringan, lambang He",
+"LITIUM|Logam alkali dengan lambang Li",
+"NATRIUM|Unsur dengan lambang Na",
+"KALIUM|Unsur dengan lambang K",
+"KALSIUM|Unsur dengan lambang Ca",
+"MAGNESIUM|Unsur dengan lambang Mg",
+"ALUMINIUM|Unsur dengan lambang Al",
+"KARBON|Unsur dengan lambang C",
+"NITROGEN|Unsur dengan lambang N",
+"OKSIGEN|Unsur dengan lambang O",
+"FLUOR|Unsur dengan lambang F",
+"NEON|Gas mulia dengan lambang Ne",
+"KLOR|Halogen dengan lambang Cl",
+"ARGON|Gas mulia dengan lambang Ar",
+"BROM|Halogen berwujud cair dengan lambang Br",
+"IODIUM|Halogen dengan lambang I",
+"BESI|Logam transisi dengan lambang Fe",
+"TEMBAGA|Logam dengan lambang Cu",
+"PERAK|Logam dengan lambang Ag",
+"EMAS|Logam mulia dengan lambang Au",
+"SENG|Logam dengan lambang Zn",
+"SPEKTRUM|Pita warna hasil penguraian cahaya",
+"FOTON|Paket energi cahaya",
+"EKSITASI|Perpindahan elektron ke kulit berenergi lebih tinggi",
+"DEUTERIUM|Isotop hidrogen yang memiliki satu neutron",
+"TRITIUM|Isotop hidrogen yang memiliki dua neutron",
+"RADIOAKTIF|Inti tidak stabil yang memancarkan radiasi",
+"ALFA|Sinar radioaktif berupa inti helium",
+"BETA|Sinar radioaktif berupa elektron",
+"GAMMA|Sinar radioaktif tanpa muatan",
+"STABIL|Keadaan atom yang tidak mudah berubah",
+"OKTET|Kecenderungan atom memiliki delapan elektron valensi",
+"DUPLET|Kecenderungan atom memiliki dua elektron valensi",
+"ENERGI|Kemampuan melakukan kerja",
+"TINGKAT|... energi: kedudukan elektron dalam kulit",
+"RELATIF|Massa atom ... dibandingkan massa atom karbon-12",
+"UNSUR|Zat tunggal yang tersusun dari satu jenis atom",
+"TABEL|... periodik: susunan unsur berdasarkan nomor atom",
+"SIFAT|... periodik berubah teratur dalam golongan dan periode",
+"LANTANUM|Unsur dengan nomor atom 57",
+"URANIUM|Unsur radioaktif untuk bahan bakar reaktor nuklir"
+]},
+{id:'t5',nama:'IKATAN KIMIA',ikon:'🔗',
+materi:`<div class="kartu"><h3>Aturan Oktet &amp; Duplet</h3><p>Atom cenderung stabil dengan 8 elektron valensi (oktet) atau 2 (duplet, seperti He).</p></div>
+<div class="kartu"><h3>Ikatan Ionik</h3><p>Terjadi antara logam dan nonlogam melalui serah-terima elektron.</p><div class="persamaan">Na → Na<sup>+</sup> + e<sup>−</sup><br>Cl + e<sup>−</sup> → Cl<sup>−</sup><br>Na<sup>+</sup> + Cl<sup>−</sup> → NaCl</div></div>
+<div class="kartu"><h3>Ikatan Kovalen</h3><p>Pemakaian bersama pasangan elektron antarnonlogam: H<sub>2</sub>O, CO<sub>2</sub>, NH<sub>3</sub>. Dapat tunggal, rangkap dua (O=O), rangkap tiga (N≡N), polar/nonpolar, dan koordinasi (NH<sub>4</sub><sup>+</sup>).</p></div>
+<div class="kartu"><h3>Ikatan Logam</h3><p>Kation logam dikelilingi lautan elektron: berkilap, menghantar listrik, dan dapat ditempa.</p></div>
+<div class="kartu"><h3>Bentuk Molekul (VSEPR)</h3><ul><li>CO<sub>2</sub>: linear (180°)</li><li>CH<sub>4</sub>: tetrahedral (109,5°)</li><li>NH<sub>3</sub>: piramida trigonal</li><li>H<sub>2</sub>O: bengkok</li></ul></div>
+<div class="kartu"><h3>Gaya Antarmolekul</h3><p>Gaya London &lt; dipol-dipol &lt; ikatan hidrogen (H dengan F, O, atau N).</p></div>`,
+data:[
+"IKATAN|Gaya tarik yang menyatukan atom-atom",
+"IONIK|Ikatan akibat serah terima elektron",
+"KOVALEN|Ikatan akibat pemakaian bersama pasangan elektron",
+"METALIK|Ikatan antaratom logam",
+"DATIF|Nama lain ikatan kovalen koordinasi",
+"KOORDINASI|Ikatan kovalen dengan pasangan elektron dari satu atom",
+"OKTET|Atom stabil dengan delapan elektron valensi",
+"DUPLET|Atom stabil dengan dua elektron valensi",
+"LEWIS|Pencetus struktur titik elektron",
+"ELEKTRON|Partikel yang terlibat dalam pembentukan ikatan",
+"VALENSI|Kulit terluar atom tempat elektron ikatan",
+"TUNGGAL|Ikatan kovalen dengan sepasang elektron bersama",
+"RANGKAP|Ikatan kovalen dengan dua pasang elektron bersama",
+"POLAR|Molekul dengan pemisahan muatan parsial",
+"NONPOLAR|Molekul yang distribusi muatannya merata",
+"DIPOL|Kutub positif dan negatif pada molekul",
+"KATION|Ion positif hasil pelepasan elektron",
+"ANION|Ion negatif hasil penerimaan elektron",
+"KRISTAL|Padatan senyawa ionik berbentuk teratur",
+"KISI|Susunan teratur ion dalam kristal ionik",
+"RAPUH|Sifat kristal ionik jika dipukul",
+"LELEHAN|Senyawa ionik dalam wujud cair dapat menghantar listrik",
+"ELEKTROLIT|Larutan senyawa ionik yang dapat menghantar listrik",
+"KILAP|Sifat logam yang mengkilat",
+"DUKTIL|Sifat logam dapat ditarik menjadi kawat",
+"MALEABEL|Sifat logam dapat ditempa",
+"KONDUKTOR|Penghantar listrik yang baik",
+"LAUTELEKTRON|Model ikatan logam: ... elektron",
+"VSEPR|Teori tolakan pasangan elektron kulit valensi",
+"GEOMETRI|Bentuk ruang molekul",
+"LINEAR|Bentuk molekul CO₂ dengan sudut 180°",
+"TRIGONAL|Bentuk molekul BF₃ yang datar",
+"TETRAHEDRAL|Bentuk molekul CH₄",
+"PIRAMIDA|Bentuk molekul NH₃",
+"BENGKOK|Bentuk molekul H₂O",
+"OKTAHEDRAL|Bentuk molekul SF₆",
+"PEB|Singkatan pasangan elektron bebas",
+"PEI|Singkatan pasangan elektron ikatan",
+"SUDUT|Besar ... ikatan dalam molekul dinyatakan dalam derajat",
+"HIBRIDISASI|Pencampuran orbital atom membentuk orbital baru",
+"LONDON|Gaya ... (dispersi) terdapat pada molekul nonpolar",
+"VANDERWAALS|Gaya antarmolekul yang lemah",
+"HIDROGEN|Ikatan ... terjadi antara H dengan F, O, atau N",
+"DIPOLDIPOL|Gaya tarik antara kutub molekul polar",
+"AMONIA|Senyawa NH₃",
+"METANA|Senyawa CH₄",
+"AIR|Senyawa H₂O",
+"KLORIDA|Anion Cl⁻",
+"OKSIDA|Senyawa oksigen dengan unsur lain",
+"GARAM|Senyawa ionik hasil asam dan basa",
+"STABIL|Keadaan atom setelah memenuhi aturan oktet",
+"KONFIGURASI|Susunan elektron dalam kulit",
+"MULIA|Gas ... sudah stabil sehingga sulit berikatan",
+"PELEPASAN|Atom logam melakukan ... elektron",
+"PENERIMAAN|Atom nonlogam melakukan ... elektron",
+"PENYERAHAN|Perpindahan elektron dari logam ke nonlogam",
+"PUSAT|Atom ... dalam molekul dikelilingi atom lain",
+"ENERGI|Besaran yang diperlukan untuk memutus ikatan",
+"LEBUR|Titik ... senyawa ionik tinggi",
+"DIDIH|Titik ... senyawa kovalen umumnya rendah",
+"NATRIUM|Logam yang melepas satu elektron membentuk Na⁺",
+"KLOR|Nonlogam yang menerima satu elektron membentuk Cl⁻",
+"MAGNESIUM|Logam golongan IIA yang membentuk Mg²⁺",
+"KALSIUM|Logam golongan IIA yang membentuk Ca²⁺",
+"OKSIGEN|Nonlogam yang membentuk ion O²⁻",
+"FLUOR|Unsur paling elektronegatif",
+"KARBON|Unsur yang membentuk empat ikatan kovalen",
+"NITROGEN|Unsur dengan ikatan rangkap tiga pada N₂",
+"BELERANG|Nama lain sulfur",
+"FOSFOR|Unsur dengan lambang P",
+"KEPOLARAN|Sifat adanya kutub pada molekul",
+"SIMETRIS|Bentuk molekul yang seimbang",
+"ASIMETRIS|Bentuk molekul tidak seimbang",
+"TOLAKAN|Gaya ... antara pasangan elektron",
+"DOMAIN|... elektron: daerah kerapatan elektron di sekitar atom pusat",
+"RUMUS|... Lewis menggambarkan elektron valensi dengan titik",
+"TITIK|Struktur Lewis memakai ... untuk elektron",
+"GARIS|Ikatan kovalen digambarkan dengan satu ...",
+"INTERAKSI|Tarik-menarik antarpartikel",
+"ANTARMOLEKUL|Gaya ... terjadi antara molekul-molekul",
+"LEMAH|Gaya antarmolekul bersifat ... dibanding ikatan kimia",
+"KUAT|Ikatan ionik bersifat ... pada kristal",
+"PADAT|Senyawa ionik berwujud ... pada suhu kamar",
+"LARUT|Senyawa ionik mudah ... dalam air",
+"SENYAWA|Gabungan dua unsur atau lebih",
+"BINER|Senyawa dua jenis unsur",
+"DIATOMIK|Molekul dua atom seperti O₂",
+"PROTON|Partikel inti bermuatan positif",
+"NETRAL|Atom tidak bermuatan disebut ...",
+"MOLEKUL|Gabungan atom-atom yang terikat kovalen",
+"DISPERSI|Gaya ... London pada molekul nonpolar",
+"HELIUM|Gas mulia dengan konfigurasi duplet",
+"NEON|Gas mulia dengan konfigurasi oktet",
+"ARGON|Gas mulia periode ketiga",
+"TRANSFER|Pemindahan elektron (bahasa Inggris)",
+"PASANGAN|... elektron bebas tidak ikut berikatan",
+"BEBAS|Pasangan elektron yang tidak dipakai berikatan",
+"COULOMB|Gaya tarik antara ion berlawanan mengikuti hukum ...",
+"AMONIUM|Ion NH₄⁺ mengandung ikatan koordinasi",
+"HIDRONIUM|Ion H₃O⁺ mengandung ikatan kovalen koordinasi"
+]},
+{id:'t6',nama:'LARUTAN ELEKTROLIT DAN NON ELEKTROLIT',ikon:'💡',
+materi:`<div class="kartu"><h3>Elektrolit vs Nonelektrolit</h3><p>Larutan <b>elektrolit</b> menghantar listrik karena mengandung ion bebas; <b>nonelektrolit</b> tidak terion.</p></div>
+<div class="kartu"><h3>Elektrolit Kuat</h3><p>Terionisasi sempurna (α = 1): asam kuat, basa kuat, dan garam. Lampu menyala terang dan banyak gelembung.</p><div class="persamaan">HCl → H<sup>+</sup> + Cl<sup>−</sup><br>NaOH → Na<sup>+</sup> + OH<sup>−</sup><br>H<sub>2</sub>SO<sub>4</sub> → 2H<sup>+</sup> + SO<sub>4</sub><sup>2−</sup></div></div>
+<div class="kartu"><h3>Elektrolit Lemah</h3><p>Terionisasi sebagian (0 &lt; α &lt; 1); lampu redup atau padam dengan sedikit gelembung.</p><div class="persamaan">CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup><br>NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup></div></div>
+<div class="kartu"><h3>Nonelektrolit</h3><p>Contoh: gula C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>, urea CO(NH<sub>2</sub>)<sub>2</sub>, etanol C<sub>2</sub>H<sub>5</sub>OH. Senyawa ionik dan kovalen polar dapat menjadi elektrolit.</p></div>`,
+data:[
+"ELEKTROLIT|Zat yang larutannya dapat menghantar listrik",
+"LARUTAN|Campuran homogen zat terlarut dalam pelarut",
+"ION|Partikel bermuatan yang membawa arus dalam larutan",
+"KATION|Ion bermuatan positif",
+"ANION|Ion bermuatan negatif",
+"ELEKTRODE|Penghantar tempat arus masuk atau keluar larutan",
+"LISTRIK|Arus yang mengalir melalui ion dalam larutan elektrolit",
+"ARUS|Aliran muatan listrik",
+"LAMPU|Indikator uji elektrolit yang dapat menyala",
+"GELEMBUNG|Tanda gas di sekitar elektrode saat uji elektrolit",
+"IONISASI|Peristiwa terurainya zat menjadi ion",
+"DISOSIASI|Penguraian senyawa menjadi bagian-bagian yang lebih sederhana",
+"KUAT|Elektrolit yang terionisasi sempurna",
+"LEMAH|Elektrolit yang terionisasi sebagian",
+"DERAJAT|... ionisasi: perbandingan zat terionisasi dengan zat mula-mula",
+"ALFA|Lambang derajat ionisasi",
+"ASAM|Zat yang melepas H⁺ dalam air",
+"BASA|Zat yang melepas OH⁻ dalam air",
+"GARAM|Senyawa ionik hasil reaksi asam dan basa",
+"HIDRONIUM|Ion H₃O⁺",
+"HIDROKSIDA|Anion OH⁻",
+"GARAMDAPUR|Nama umum NaCl",
+"ASAMKLORIDA|Nama lain HCl, asam kuat",
+"ASAMSULFAT|Asam kuat H₂SO₄",
+"ASAMNITRAT|Asam kuat HNO₃",
+"CUKA|Larutan asam asetat, elektrolit lemah",
+"ASETAT|Ion CH₃COO⁻",
+"AMONIA|Basa lemah NH₃",
+"AMONIUM|Ion NH₄⁺",
+"KLORIDA|Ion Cl⁻",
+"SULFAT|Ion SO₄²⁻",
+"NITRAT|Ion NO₃⁻",
+"KARBONAT|Ion CO₃²⁻",
+"FOSFAT|Ion PO₄³⁻",
+"NATRIUM|Logam yang membentuk ion Na⁺",
+"KALIUM|Logam yang membentuk ion K⁺",
+"KALSIUM|Logam yang membentuk ion Ca²⁺",
+"MAGNESIUM|Logam yang membentuk ion Mg²⁺",
+"GULA|Contoh zat nonelektrolit yang manis",
+"SUKROSA|Gula pasir dengan rumus C₁₂H₂₂O₁₁",
+"GLUKOSA|Gula darah C₆H₁₂O₆, nonelektrolit",
+"ETANOL|Alkohol nonelektrolit, C₂H₅OH",
+"UREA|Pupuk nonelektrolit, CO(NH₂)₂",
+"AKUADES|Air suling yang hampir tidak menghantar listrik",
+"GLISEROL|Cairan kental nonelektrolit",
+"MINYAK|Cairan nonpolar yang tidak menghantar listrik",
+"ALKOHOL|Cairan nonelektrolit pembunuh kuman",
+"KOVALEN|Ikatan pada senyawa nonelektrolit",
+"IONIK|Ikatan pada senyawa elektrolit kuat padatan",
+"POLAR|Senyawa kovalen ... dapat menjadi elektrolit",
+"AKI|Baterai kendaraan berisi larutan asam sulfat",
+"BATERAI|Sumber listrik dari reaksi redoks",
+"INFUS|Cairan elektrolit pengganti cairan tubuh",
+"ISOTONIK|Minuman ... mengandung elektrolit tubuh",
+"KERINGAT|Cairan tubuh yang mengandung elektrolit",
+"DEHIDRASI|Kekurangan cairan tubuh",
+"ARRHENIUS|Ilmuwan pencetus teori ionisasi",
+"FARADAY|Ilmuwan yang memperkenalkan istilah ion dan elektrolit",
+"REDUP|Lampu menyala ... pada elektrolit lemah",
+"TERANG|Lampu menyala ... pada elektrolit kuat",
+"PADAM|Lampu ... pada nonelektrolit",
+"KONDUKTOR|Penghantar listrik",
+"ISOLATOR|Penghambat aliran listrik",
+"MOLARITAS|Banyaknya mol zat terlarut tiap liter larutan",
+"KONSENTRASI|Kepekatan larutan",
+"TERLARUT|Komponen yang jumlahnya lebih sedikit dalam larutan",
+"PELARUT|Komponen yang jumlahnya lebih banyak dalam larutan",
+"JENUH|Larutan yang tidak dapat melarutkan zat lagi",
+"ENCER|Larutan dengan konsentrasi rendah",
+"PEKAT|Larutan dengan konsentrasi tinggi",
+"SODA|... kue: NaHCO₃ yang larutannya bersifat elektrolit",
+"KAPUR|Ca(OH)₂ disebut air ...",
+"SABUN|Garam dari asam lemak yang larutannya elektrolit",
+"DETERGEN|Pembersih sintetis yang larut membentuk ion",
+"PEMUTIH|Larutan NaClO untuk pakaian",
+"LEBUR|Garam ionik yang ... dapat menghantar listrik",
+"LELEHAN|Padatan ionik yang dipanaskan menjadi ...",
+"KRISTAL|Padatan ionik tidak menghantar karena ion terikat dalam ...",
+"BEBAS|Ion yang bergerak ... memungkinkan arus mengalir",
+"BERGERAK|Ion dapat ... dalam larutan sehingga membawa arus",
+"SALIN|Larutan garam fisiologis",
+"PERAK|Logam Ag⁺ dalam larutan AgNO₃",
+"TEMBAGA|Logam Cu yang ionnya Cu²⁺ berwarna biru",
+"BIRU|Warna larutan CuSO₄",
+"TERUSI|Nama umum kristal CuSO₄",
+"BESI|Logam dengan ion Fe²⁺ dan Fe³⁺",
+"SENG|Logam dengan ion Zn²⁺",
+"TIMBAL|Logam dengan ion Pb²⁺",
+"ALUMINIUM|Logam dengan ion Al³⁺",
+"LITIUM|Logam alkali dengan ion Li⁺",
+"SULFIDA|Anion S²⁻",
+"FLUORIDA|Ion F⁻",
+"BROMIDA|Ion Br⁻",
+"IODIDA|Ion I⁻",
+"OKSIDA|Ion O²⁻",
+"PERMANGANAT|Ion MnO₄⁻ berwarna ungu",
+"SIANIDA|Ion CN⁻",
+"DAYA|... hantar listrik: kemampuan menghantarkan listrik",
+"HANTAR|Daya ... listrik larutan bergantung pada jumlah ion",
+"UJI|... daya hantar listrik dengan alat sederhana"
+]},
+{id:'t7',nama:'REDUKSI DAN OKSIDASI',ikon:'🔋',
+materi:`<div class="kartu"><h3>Konsep Redoks</h3><ul><li><b>Oksidasi:</b> mengikat O, melepas e<sup>−</sup>, biloks naik.</li><li><b>Reduksi:</b> melepas O, menerima e<sup>−</sup>, biloks turun.</li></ul></div>
+<div class="kartu"><h3>Aturan Biloks</h3><p>Unsur bebas = 0; ion tunggal = muatannya; H = +1 (hidrida −1); O = −2 (peroksida −1); jumlah biloks senyawa netral = 0.</p></div>
+<div class="kartu"><h3>Contoh</h3><div class="persamaan">Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu</div><p>Zn: 0 → +2 (oksidasi, reduktor). Cu<sup>2+</sup>: +2 → 0 (reduksi, oksidator).</p></div>
+<div class="kartu"><h3>Disproporsionasi</h3><div class="persamaan">Cl<sub>2</sub> + 2OH<sup>−</sup> → Cl<sup>−</sup> + ClO<sup>−</sup> + H<sub>2</sub>O</div></div>
+<div class="kartu"><h3>Penerapan</h3><p>Korosi (perkaratan), baterai/aki, elektrolisis, dan penyepuhan. Tata nama: FeO = besi(II) oksida; Fe<sub>2</sub>O<sub>3</sub> = besi(III) oksida.</p></div>`,
+data:[
+"REDOKS|Reaksi reduksi dan oksidasi yang terjadi bersamaan",
+"REDUKSI|Reaksi penurunan bilangan oksidasi",
+"OKSIDASI|Reaksi kenaikan bilangan oksidasi",
+"OKSIDATOR|Zat yang mengoksidasi zat lain dan mengalami reduksi",
+"REDUKTOR|Zat yang mereduksi zat lain dan mengalami oksidasi",
+"BILOKS|Singkatan bilangan oksidasi",
+"ELEKTRON|Partikel yang berpindah pada reaksi redoks",
+"OKSIGEN|Unsur dengan biloks −2 pada kebanyakan senyawa",
+"HIDROGEN|Unsur dengan biloks +1 pada kebanyakan senyawa",
+"PELEPASAN|Oksidasi adalah ... elektron",
+"PENERIMAAN|Reduksi adalah ... elektron",
+"PENAMBAHAN|... oksigen merupakan oksidasi",
+"PENURUNAN|... biloks merupakan reduksi",
+"KENAIKAN|... biloks merupakan oksidasi",
+"DISPROPORSI|Reaksi satu zat teroksidasi dan tereduksi sekaligus",
+"AUTOREDOKS|Nama lain reaksi disproporsionasi",
+"PENYETARAAN|Menyamakan jumlah atom dan muatan pada reaksi",
+"ION|Spesies bermuatan yang biloksnya sama dengan muatannya",
+"NOL|Biloks unsur bebas",
+"KARAT|Hasil oksidasi besi",
+"KOROSI|Kerusakan logam akibat reaksi dengan lingkungan",
+"PERKARATAN|Korosi pada besi",
+"PEMBAKARAN|Reaksi oksidasi disertai api",
+"RESPIRASI|Oksidasi glukosa dalam tubuh",
+"BATERAI|Sumber listrik dari reaksi redoks",
+"AKI|Baterai timbal asam pada kendaraan",
+"VOLTA|Sel ... mengubah energi kimia menjadi listrik",
+"GALVANI|Sel ... nama lain sel Volta (Luigi)",
+"ELEKTROLISIS|Penguraian zat dengan arus listrik",
+"ANODA|Elektrode tempat terjadi oksidasi",
+"KATODA|Elektrode tempat terjadi reduksi",
+"ELEKTRODE|Penghantar tempat reaksi pada sel",
+"POTENSIAL|... elektrode standar menyatakan kecenderungan reduksi",
+"VOLT|Satuan potensial listrik",
+"PENYEPUHAN|Pelapisan logam dengan logam lain",
+"PERMANGANAT|Oksidator berwarna ungu, ion MnO₄⁻",
+"DIKROMAT|Oksidator berwarna jingga, ion Cr₂O₇²⁻",
+"PEROKSIDA|Senyawa dengan biloks oksigen −1",
+"PEMUTIH|Zat pengoksidasi untuk menghilangkan noda",
+"KLORIN|Oksidator kuat Cl₂",
+"OZON|Oksidator kuat O₃",
+"MANGAN|Unsur dengan banyak bilangan oksidasi, lambang Mn",
+"BESI|Logam yang mengalami perkaratan",
+"TEMBAGA|Logam dengan lambang Cu",
+"SENG|Logam yang dipakai melapisi besi pada galvanisasi",
+"PERAK|Logam dengan lambang Ag",
+"EMAS|Logam mulia sulit teroksidasi",
+"ALUMINIUM|Logam dengan lapisan oksida pelindung",
+"NATRIUM|Logam yang sangat mudah teroksidasi",
+"KALIUM|Logam alkali dengan lambang K",
+"LOGAM|Unsur yang cenderung melepas elektron",
+"NONLOGAM|Unsur yang cenderung menerima elektron",
+"FLUOR|Unsur dengan biloks selalu −1 dalam senyawa",
+"CAT|Pelindung besi dari karat",
+"GALVANISASI|Pelapisan besi dengan seng",
+"PENGORBANAN|Anoda ... melindungi besi dari karat",
+"MAGNESIUM|Logam pelindung pipa besi bawah tanah",
+"TITRASI|Metode analisis kadar zat dengan larutan standar",
+"IODOMETRI|Titrasi redoks yang memakai iodium",
+"INDIKATOR|Zat penanda titik akhir titrasi",
+"AMILUM|Indikator untuk iodium berwarna biru",
+"BIRU|Warna kompleks iodium dengan amilum",
+"UNGU|Warna larutan KMnO₄",
+"JINGGA|Warna ion dikromat",
+"HIJAU|Warna ion Cr³⁺",
+"SULFAT|Ion SO₄²⁻ dengan S bilangan oksidasi +6",
+"NITRAT|Ion NO₃⁻ dengan N bilangan oksidasi +5",
+"AMONIA|NH₃ dengan N bilangan oksidasi −3",
+"KARBON|Unsur dengan biloks −4 hingga +4",
+"SULFUR|Unsur dengan biloks −2, +4, dan +6",
+"KLORAT|Ion ClO₃⁻ dengan Cl bilangan oksidasi +5",
+"HIPOKLORIT|Ion ClO⁻ dengan Cl bilangan oksidasi +1",
+"PERKLORAT|Ion ClO₄⁻ dengan Cl bilangan oksidasi +7",
+"KROMAT|Ion CrO₄²⁻ berwarna kuning",
+"HIDRIDA|Senyawa H dengan biloks −1",
+"STOK|Sistem ... memakai angka Romawi untuk biloks",
+"ROMAWI|Angka ... menunjukkan biloks pada tata nama",
+"IUPAC|Organisasi penentu tata nama senyawa",
+"REAKTIF|Logam yang sangat ... mudah teroksidasi",
+"STANDAR|Potensial elektrode ... diukur pada 25°C",
+"SEL|... elektrokimia mengubah energi kimia dan listrik",
+"ELEKTROKIMIA|Cabang kimia tentang listrik dan reaksi kimia",
+"JEMBATAN|... garam: penghubung dua setengah sel",
+"SETENGAH|... reaksi: reaksi reduksi atau oksidasi saja",
+"LELEHAN|Elektrolisis ... NaCl menghasilkan logam natrium",
+"PEMURNIAN|Elektrolisis untuk ... tembaga",
+"ARANG|Karbon hitam hasil pembakaran tak sempurna kayu",
+"GRAFIT|Karbon yang dipakai sebagai elektrode inert",
+"PLATINA|Logam inert untuk elektrode",
+"INERT|Elektrode ... tidak ikut bereaksi",
+"BELERANG|Nama lain sulfur",
+"ASAM|... nitrat adalah oksidator kuat",
+"PEKAT|Asam sulfat ... bersifat oksidator kuat",
+"NETRAL|Atom ... memiliki biloks nol",
+"JUMLAH|... biloks dalam senyawa netral sama dengan nol",
+"MUATAN|... ion sama dengan jumlah biloks atom penyusunnya",
+"SENYAWA|Gabungan unsur dengan jumlah biloks total nol",
+"UNSUR|Zat tunggal dengan biloks nol",
+"PROTEKSI|... katodik melindungi logam dari korosi",
+"BAJA|Paduan besi yang dapat berkarat"
+]},
+{id:'t8',nama:'RUMUS KIMIA, TATANAMA DAN PERSAMAAN REAKSI KIMIA',ikon:'📝',
+materi:`<div class="kartu"><h3>Rumus Kimia</h3><p>Rumus molekul menyatakan jumlah atom sebenarnya; rumus empiris menyatakan perbandingan paling sederhana.</p><div class="persamaan">Glukosa: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (molekul), CH<sub>2</sub>O (empiris)</div></div>
+<div class="kartu"><h3>Tatanama Senyawa</h3><ul><li><b>Ionik biner:</b> kation + anion berakhiran -ida. NaCl = natrium klorida; MgO = magnesium oksida; FeCl<sub>3</sub> = besi(III) klorida.</li><li><b>Kovalen biner:</b> awalan mono, di, tri, tetra, penta, heksa… CO<sub>2</sub> = karbon dioksida; N<sub>2</sub>O<sub>4</sub> = dinitrogen tetraoksida.</li></ul></div>
+<div class="kartu"><h3>Ion Poliatom</h3><p>SO<sub>4</sub><sup>2−</sup> sulfat, NO<sub>3</sub><sup>−</sup> nitrat, CO<sub>3</sub><sup>2−</sup> karbonat, PO<sub>4</sub><sup>3−</sup> fosfat, NH<sub>4</sub><sup>+</sup> amonium, OH<sup>−</sup> hidroksida.</p></div>
+<div class="kartu"><h3>Persamaan Reaksi</h3><p>Pereaksi → produk, dengan koefisien dan wujud: (s) padat, (l) cair, (g) gas, (aq) larutan. Penyetaraan: jumlah atom kiri = kanan.</p><div class="persamaan">2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(l)<br>CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(l)</div></div>`,
+data:[
+"RUMUS|Lambang yang menyatakan susunan senyawa",
+"EMPIRIS|Rumus ... : perbandingan paling sederhana atom",
+"MOLEKUL|Rumus ... menyatakan jumlah sebenarnya atom",
+"LAMBANG|Simbol penunjuk unsur",
+"INDEKS|Angka kecil di kanan bawah lambang unsur",
+"KOEFISIEN|Angka di depan rumus dalam persamaan reaksi",
+"PEREAKSI|Zat yang berada di ruas kiri persamaan",
+"PRODUK|Zat hasil reaksi di ruas kanan",
+"REAKSI|Proses perubahan zat menjadi zat baru",
+"PERSAMAAN|... reaksi: penulisan reaksi dengan rumus kimia",
+"SETARA|Keadaan jumlah atom kiri dan kanan sama",
+"PENYETARAAN|Proses menyamakan jumlah atom kedua ruas",
+"PANAH|Tanda yang memisahkan pereaksi dan produk",
+"TATANAMA|Aturan pemberian nama senyawa",
+"BINER|Senyawa dari dua jenis unsur",
+"TERNER|Senyawa dari tiga jenis unsur",
+"IONIK|Senyawa logam dan nonlogam",
+"KOVALEN|Senyawa antarnonlogam",
+"MONO|Awalan yang berarti satu",
+"TRI|Awalan yang berarti tiga",
+"TETRA|Awalan yang berarti empat",
+"PENTA|Awalan yang berarti lima",
+"HEKSA|Awalan yang berarti enam",
+"HEPTA|Awalan yang berarti tujuh",
+"OKTA|Awalan yang berarti delapan",
+"NONA|Awalan yang berarti sembilan",
+"DEKA|Awalan yang berarti sepuluh",
+"IDA|Akhiran nama anion unsur tunggal",
+"KLORIDA|Anion Cl⁻",
+"OKSIDA|Anion O²⁻",
+"SULFIDA|Anion S²⁻",
+"NITRIDA|Anion N³⁻",
+"FLUORIDA|Anion F⁻",
+"BROMIDA|Anion Br⁻",
+"IODIDA|Anion I⁻",
+"HIDRIDA|Anion H⁻",
+"HIDROKSIDA|Anion OH⁻",
+"KARBONAT|Anion CO₃²⁻",
+"SULFAT|Anion SO₄²⁻",
+"NITRAT|Anion NO₃⁻",
+"FOSFAT|Anion PO₄³⁻",
+"AMONIUM|Kation NH₄⁺",
+"ASETAT|Anion CH₃COO⁻",
+"PERMANGANAT|Anion MnO₄⁻",
+"KROMAT|Anion CrO₄²⁻",
+"DIKROMAT|Anion Cr₂O₇²⁻",
+"SULFIT|Anion SO₃²⁻",
+"NITRIT|Anion NO₂⁻",
+"KLORAT|Anion ClO₃⁻",
+"PERKLORAT|Anion ClO₄⁻",
+"HIPOKLORIT|Anion ClO⁻",
+"BIKARBONAT|Anion HCO₃⁻",
+"SIANIDA|Anion CN⁻",
+"STOK|Sistem ... memakai angka Romawi",
+"ROMAWI|Angka ... menyatakan biloks pada nama senyawa",
+"FERO|Nama lama untuk ion Fe²⁺",
+"FERI|Nama lama untuk ion Fe³⁺",
+"KUPRO|Nama lama untuk ion Cu⁺",
+"KUPRI|Nama lama untuk ion Cu²⁺",
+"STANO|Nama lama untuk ion Sn²⁺",
+"AMONIA|Nama senyawa NH₃",
+"METANA|Nama senyawa CH₄",
+"PROPANA|Nama senyawa C₃H₈",
+"BUTANA|Nama senyawa C₄H₁₀",
+"GLUKOSA|Nama senyawa C₆H₁₂O₆",
+"SUKROSA|Nama senyawa C₁₂H₂₂O₁₁",
+"ETANOL|Nama senyawa C₂H₅OH",
+"CUKA|Nama umum larutan CH₃COOH",
+"SODA|Nama umum Na₂CO₃ (soda abu)",
+"KAPUR|Nama umum CaCO₃ atau CaO",
+"GARAMDAPUR|Nama umum NaCl",
+"KEKEKALAN|Hukum ... massa mendasari penyetaraan reaksi",
+"MUATAN|Persamaan ion harus setara jumlah atom dan ...",
+"KIRI|Ruas ... persamaan memuat pereaksi",
+"KANAN|Ruas ... persamaan memuat produk",
+"PENETRALAN|Reaksi asam dengan basa",
+"PENGENDAPAN|Reaksi yang menghasilkan endapan",
+"PENGGANTIAN|Reaksi ... tunggal: logam menggantikan logam lain",
+"PENGURAIAN|Reaksi satu zat menjadi beberapa zat",
+"SINTESIS|Reaksi penggabungan zat-zat sederhana",
+"DEKOMPOSISI|Nama lain reaksi penguraian",
+"PEMBAKARAN|Reaksi zat dengan oksigen",
+"PADAT|Keterangan wujud (s) berarti zat berwujud ...",
+"CAIR|Keterangan wujud (l) berarti zat berwujud ...",
+"GAS|Keterangan wujud (g) berarti zat berwujud ...",
+"LARUT|Keterangan (aq) berarti zat ... dalam air",
+"ATOM|Unsur dalam rumus dihitung berdasarkan jumlah ...",
+"SENYAWA|Gabungan unsur yang dinyatakan dengan rumus",
+"UNSUR|Zat yang dilambangkan dengan satu atau dua huruf",
+"KAPITAL|Huruf pertama lambang unsur ditulis dengan huruf ...",
+"KATION|Ion positif yang disebut lebih dahulu dalam nama senyawa ionik",
+"ANION|Ion negatif yang disebut belakangan dalam nama senyawa ionik",
+"LOGAM|Unsur yang membentuk kation",
+"NONLOGAM|Unsur yang membentuk anion",
+"POLIATOM|Ion yang tersusun atas beberapa atom",
+"NATRIUM|Logam dalam NaCl",
+"KALSIUM|Logam dalam CaCO₃",
+"MAGNESIUM|Logam dalam MgO",
+"ALUMINIUM|Logam dalam Al₂O₃",
+"BESI|Logam dalam Fe₂O₃"
+]},
+{id:'t9',nama:'HUKUM DASAR KIMIA',ikon:'⚖️',
+materi:`<div class="kartu"><h3>Hukum Kekekalan Massa (Lavoisier)</h3><p>Massa zat sebelum dan sesudah reaksi sama (sistem tertutup).</p></div>
+<div class="kartu"><h3>Hukum Perbandingan Tetap (Proust)</h3><p>Perbandingan massa unsur dalam suatu senyawa selalu tetap.</p><div class="persamaan">H<sub>2</sub>O: massa H : O = 1 : 8</div></div>
+<div class="kartu"><h3>Hukum Kelipatan Perbandingan (Dalton)</h3><p>Jika dua unsur membentuk beberapa senyawa, perbandingan massa unsur kedua (massa unsur pertama tetap) berupa bilangan bulat sederhana. Contoh: CO dan CO<sub>2</sub>.</p></div>
+<div class="kartu"><h3>Hukum Perbandingan Volume (Gay-Lussac)</h3><p>Pada suhu dan tekanan sama, volume gas yang bereaksi berbanding sebagai bilangan bulat sederhana.</p><div class="persamaan">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O &nbsp;(2 : 1 : 2)</div></div>
+<div class="kartu"><h3>Hipotesis Avogadro</h3><p>Gas bervolume sama (T dan P sama) mengandung jumlah molekul yang sama. Perbandingan koefisien = perbandingan volume = perbandingan mol.</p></div>`,
+data:[
+"LAVOISIER|Pencetus hukum kekekalan massa",
+"PROUST|Pencetus hukum perbandingan tetap",
+"DALTON|Pencetus hukum kelipatan perbandingan",
+"GAYLUSSAC|Pencetus hukum perbandingan volume gas",
+"AVOGADRO|Pencetus hipotesis volume gas dan jumlah molekul",
+"BOYLE|Pencetus hukum gas tekanan dan volume",
+"CHARLES|Pencetus hukum gas volume dan suhu",
+"KEKEKALAN|Massa zat sebelum dan sesudah reaksi tetap",
+"MASSA|Besaran yang dijaga pada hukum Lavoisier",
+"PERBANDINGAN|Hubungan jumlah antar zat",
+"TETAP|Perbandingan massa unsur dalam senyawa selalu ...",
+"KELIPATAN|Perbandingan massa unsur berbeda berupa ... sederhana",
+"VOLUME|Ruang yang ditempati gas",
+"GAS|Wujud zat yang dikaji Gay-Lussac dan Avogadro",
+"MOLEKUL|Partikel gas yang jumlahnya sama pada hipotesis Avogadro",
+"HIPOTESIS|Dugaan Avogadro tentang volume gas",
+"REAKSI|Proses perubahan zat menjadi zat lain",
+"PEREAKSI|Zat yang bereaksi",
+"PRODUK|Zat hasil reaksi",
+"ATOM|Partikel yang tidak hilang atau tercipta dalam reaksi",
+"UNSUR|Zat tunggal penyusun senyawa",
+"SENYAWA|Zat dengan komposisi unsur tetap",
+"RELATIF|... massa atom dibandingkan karbon-12",
+"BULAT|Perbandingan volume gas berupa bilangan ... sederhana",
+"SEDERHANA|Perbandingan volume gas berupa bilangan bulat dan ...",
+"TEKANAN|Faktor yang dijaga tetap pada hukum Gay-Lussac selain suhu",
+"SUHU|Faktor yang dijaga tetap bersama tekanan",
+"STP|Singkatan keadaan standar suhu 0°C tekanan 1 atm",
+"RTP|Singkatan keadaan suhu kamar dan tekanan 1 atm",
+"IDEAL|Gas yang mengikuti persamaan PV = nRT",
+"MOLAR|Volume ... gas pada STP adalah 22,4 liter",
+"MOL|Satuan jumlah zat",
+"TETAPAN|... Avogadro bernilai 6,02 × 10²³",
+"PARTIKEL|Atom, molekul, atau ion",
+"PEMBATAS|Pereaksi ... habis lebih dahulu",
+"SISA|Pereaksi yang tidak habis bereaksi",
+"HABIS|Pereaksi pembatas akan ... bereaksi",
+"KOEFISIEN|Perbandingan ... sama dengan perbandingan volume gas",
+"SETARA|Persamaan reaksi yang jumlah atom kiri dan kanan sama",
+"RUMUS|Susunan kimia suatu zat",
+"HUKUM|Pernyataan yang berlaku umum dalam kimia",
+"DASAR|... kimia: hukum-hukum pokok perhitungan kimia",
+"PENIMBANGAN|Pengukuran massa dengan neraca",
+"TERTUTUP|Sistem ... massa zat tidak berubah selama reaksi",
+"TERBUKA|Sistem ... massa dapat berkurang karena gas lepas",
+"SISTEM|Bagian alam semesta yang sedang dikaji",
+"SEBELUM|Massa ... reaksi sama dengan massa sesudah reaksi",
+"SESUDAH|Massa ... reaksi sama dengan massa sebelum reaksi",
+"JUMLAH|Banyaknya zat",
+"SAMA|Massa pereaksi dan massa produk selalu ...",
+"BESI|Logam yang bereaksi dengan belerang membentuk besi sulfida",
+"BELERANG|Zat kuning yang direaksikan dengan besi",
+"SULFIDA|Senyawa besi dengan belerang disebut besi ...",
+"MAGNESIUM|Logam yang terbakar menghasilkan MgO",
+"OKSIGEN|Gas yang bereaksi dalam pembakaran",
+"HIDROGEN|Gas ringan yang bereaksi dengan oksigen membentuk air",
+"AIR|Hasil reaksi hidrogen dan oksigen",
+"KARBON|Unsur C yang terbakar menghasilkan CO₂",
+"TEMBAGA|Logam yang bereaksi dengan oksigen menjadi CuO",
+"OKSIDA|Senyawa hasil reaksi unsur dengan oksigen",
+"AMONIA|Hasil reaksi N₂ dan H₂ (proses Haber)",
+"NITROGEN|Gas N₂ yang bereaksi dengan hidrogen",
+"HABER|Proses ... membuat amonia",
+"METANA|Gas CH₄ yang dibakar",
+"PROPANA|Gas C₃H₈ bahan bakar LPG",
+"KLORIDA|Hasil reaksi dengan klor, misalnya hidrogen ...",
+"KLOR|Gas Cl₂ yang bereaksi dengan hidrogen",
+"EKSPERIMEN|Percobaan untuk membuktikan hukum",
+"PERCOBAAN|Kegiatan uji coba",
+"BUKTI|Data yang mendukung hukum dasar",
+"ZAT|Segala bentuk materi",
+"PEMBAKARAN|Reaksi dengan oksigen disertai api",
+"PEMBENTUKAN|Reaksi ... senyawa dari unsur-unsurnya",
+"PENGENDAPAN|Reaksi yang menghasilkan padatan",
+"TIMBANG|Menentukan massa dengan neraca",
+"NERACA|Alat penimbang massa",
+"GRAM|Satuan massa dalam percobaan",
+"LITER|Satuan volume gas pada STP",
+"ENERGI|Hukum kekekalan ... menyatakan energi tidak dapat dimusnahkan",
+"LOGAM|Unsur yang bereaksi dengan oksigen membentuk oksida basa",
+"ABU|Sisa padat pembakaran",
+"TERURAI|Senyawa yang ... menjadi unsur-unsurnya",
+"RASIO|Perbandingan atau ...",
+"ISOBARIK|Proses pada tekanan tetap",
+"ISOTERMAL|Proses pada suhu tetap",
+"KELVIN|Satuan suhu mutlak",
+"ATMOSFER|Satuan tekanan, 1 ... = 101,3 kPa",
+"PASCAL|Satuan SI tekanan",
+"LAJU|Kecepatan reaksi",
+"DINITROGEN|Nama molekul N₂",
+"TRIOKSIDA|Oksida dengan tiga atom oksigen",
+"DIOKSIDA|Oksida dengan dua atom oksigen",
+"MONOKSIDA|Oksida dengan satu atom oksigen",
+"BERBANDING|Volume gas ... lurus dengan jumlah mol",
+"LURUS|Perbandingan ... antara volume dan mol gas",
+"PROPORSIONAL|Hubungan berbanding lurus",
+"EKSAK|Hasil ... tidak ada selisih",
+"KONSTAN|Tetap atau tidak berubah",
+"BERAT|Istilah lama untuk massa",
+"PROSES|Rangkaian langkah suatu reaksi"
+]},
+{id:'t10',nama:'STOIKIOMETRI',ikon:'🧮',
+materi:`<div class="kartu"><h3>Konsep Mol</h3><p>1 mol = 6,02 × 10<sup>23</sup> partikel (bilangan Avogadro, L).</p><div class="persamaan">n = m / M<sub>r</sub> &nbsp;=&nbsp; N / L &nbsp;=&nbsp; V / 22,4 (STP)</div></div>
+<div class="kartu"><h3>Volume Gas</h3><p>STP (0 °C, 1 atm): V<sub>m</sub> = 22,4 L/mol; RTP (25 °C, 1 atm): V<sub>m</sub> = 24 L/mol. Gas ideal: PV = nRT.</p></div>
+<div class="kartu"><h3>Molaritas &amp; Pengenceran</h3><div class="persamaan">M = n / V (mol/L)<br>M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></div></div>
+<div class="kartu"><h3>Stoikiometri Reaksi</h3><p>Koefisien = perbandingan mol. Pereaksi pembatas habis lebih dulu dan menentukan jumlah produk.</p><div class="persamaan">N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub> &nbsp;(1 : 3 : 2)</div></div>
+<div class="kartu"><h3>Rumus Empiris &amp; Hidrat</h3><p>Rumus empiris dari perbandingan mol unsur. Hidrat: CuSO<sub>4</sub>·5H<sub>2</sub>O (terusi) melepas air kristal saat dipanaskan menjadi CuSO<sub>4</sub>.</p></div>`,
+data:[
+"STOIKIOMETRI|Cabang kimia perhitungan kuantitatif zat dalam reaksi",
+"MOL|Satuan jumlah zat",
+"MASSAMOLAR|Massa satu mol zat dalam g/mol",
+"RELATIF|... massa atom dibandingkan karbon-12",
+"ATOM|Partikel dasar unsur",
+"MOLEKUL|Gabungan atom yang berikatan",
+"RUMUS|... kimia menyatakan komposisi zat",
+"EMPIRIS|Rumus dengan perbandingan atom paling sederhana",
+"PERSEN|Kadar unsur dalam senyawa dinyatakan dalam ...",
+"KADAR|Banyaknya komponen dalam campuran",
+"KOMPOSISI|Susunan unsur dalam senyawa",
+"HIDRAT|Senyawa kristal yang mengikat molekul air",
+"KRISTAL|Padatan dengan susunan partikel teratur",
+"ANHIDRAT|Senyawa tanpa air kristal",
+"TERUSI|Nama umum CuSO₄·5H₂O",
+"PEMANASAN|... hidrat melepas air kristal",
+"RENDEMEN|Persentase hasil nyata terhadap hasil teoritis",
+"TEORITIS|Hasil ... adalah hasil maksimum perhitungan",
+"PERSAMAAN|... reaksi menyatakan perbandingan mol",
+"KOEFISIEN|Perbandingan ... sama dengan perbandingan mol",
+"SETARA|Persamaan reaksi dengan jumlah atom kiri dan kanan sama",
+"PEREAKSI|Zat awal dalam reaksi",
+"PRODUK|Zat hasil reaksi",
+"PEMBATAS|Pereaksi ... menentukan jumlah produk",
+"SISA|Pereaksi yang tersisa setelah reaksi",
+"KONSENTRASI|Kepekatan larutan",
+"MOLARITAS|Mol zat terlarut tiap liter larutan",
+"MOLALITAS|Mol zat terlarut tiap kilogram pelarut",
+"LARUTAN|Campuran homogen",
+"PELARUT|Komponen larutan yang lebih banyak",
+"TERLARUT|Komponen larutan yang lebih sedikit",
+"PENGENCERAN|Penambahan pelarut pada larutan pekat",
+"PEKAT|Larutan dengan konsentrasi tinggi",
+"ENCER|Larutan dengan konsentrasi rendah",
+"VOLUME|Ruang yang ditempati zat",
+"MOLAR|Volume ... gas STP = 22,4 L/mol",
+"AVOGADRO|Ilmuwan pemilik tetapan 6,02 × 10²³",
+"TETAPAN|... Avogadro: jumlah partikel dalam satu mol",
+"PARTIKEL|Atom, molekul, atau ion",
+"STP|Keadaan standar suhu 0°C dan tekanan 1 atm",
+"RTP|Keadaan kamar, volume molar 24 L/mol",
+"GAS|Wujud zat yang volumenya mengikuti suhu dan tekanan",
+"IDEAL|Gas yang mengikuti persamaan PV = nRT",
+"TEKANAN|Gaya per satuan luas",
+"SUHU|Ukuran panas dingin",
+"KELVIN|Satuan suhu pada persamaan gas ideal",
+"LITER|Satuan volume",
+"GRAM|Satuan massa",
+"KILOGRAM|Satuan dasar massa SI",
+"KONVERSI|Pengubahan satuan",
+"PERBANDINGAN|Hubungan jumlah dua zat",
+"JUMLAH|Banyaknya partikel atau mol",
+"BILANGAN|... Avogadro adalah 6,02 × 10²³",
+"TETAP|Perbandingan massa unsur dalam senyawa selalu ...",
+"PERHITUNGAN|Proses menghitung dalam kimia",
+"KIMIA|Ilmu yang mempelajari materi",
+"REAKSI|Proses perubahan zat",
+"PEMBAKARAN|Reaksi dengan oksigen",
+"METANA|Senyawa CH₄ yang dibakar menghasilkan CO₂ dan H₂O",
+"OKSIGEN|Gas O₂ dalam pembakaran",
+"TITRASI|Penentuan konsentrasi larutan dengan larutan standar",
+"ASAM|Zat yang dititrasi dengan basa",
+"BASA|Zat yang menetralkan asam",
+"NETRAL|Titik akhir titrasi asam basa kuat berpH 7",
+"STANDAR|Larutan ... memiliki konsentrasi yang diketahui pasti",
+"ISOTOP|Atom unsur sama dengan massa berbeda",
+"KELIMPAHAN|Persentase isotop di alam",
+"MASSA|Besaran yang diukur dengan neraca",
+"NERACA|Alat pengukur massa",
+"HASIL|... nyata: produk yang benar-benar diperoleh",
+"NYATA|Hasil ... diperoleh dari percobaan",
+"EFISIENSI|Perbandingan hasil nyata dengan teoritis",
+"SAMPEL|Contoh zat yang dianalisis",
+"MURNI|Zat tanpa pengotor",
+"KEMURNIAN|Persentase zat murni dalam sampel",
+"PENGOTOR|Zat tidak diinginkan dalam sampel",
+"AIRKRISTAL|Molekul H₂O yang terikat pada kristal garam",
+"GIPS|Nama umum CaSO₄·2H₂O",
+"ANALISIS|Penguraian untuk mengetahui komposisi",
+"KUANTITATIF|Analisis yang menentukan jumlah zat",
+"AMONIA|Senyawa NH₃",
+"GLUKOSA|Senyawa C₆H₁₂O₆",
+"SUKROSA|Senyawa C₁₂H₂₂O₁₁",
+"UREA|Senyawa CO(NH₂)₂",
+"ETANOL|Senyawa C₂H₅OH",
+"BELERANG|Zat kuning yang disebut juga sulfur",
+"KALSIUM|Unsur Ca",
+"KARBONAT|Anion CO₃²⁻ pada kapur",
+"KAPUR|CaCO₃ dikenal sebagai batu ...",
+"MARMER|Batuan dari CaCO₃",
+"NATRIUM|Unsur Na",
+"KLORIDA|Anion Cl⁻",
+"GARAM|Senyawa ionik hasil asam dan basa",
+"EKUIVALEN|Jumlah yang setara dalam reaksi",
+"DENSITAS|Massa jenis zat",
+"KERAPATAN|Sinonim densitas",
+"MILIMOL|Seperseribu mol",
+"MILIGRAM|Seperseribu gram",
+"MILILITER|Seperseribu liter",
+"ASAMSULFAT|Asam kuat H₂SO₄"
+]}
+];
+// </DATA>
+
+/* =====================================================================
+   BAGIAN 2 — PEMBUAT TTS ACAK (algoritma penyusun kotak silang)
+   ===================================================================== */
+// <GENERATOR>
+// Acak urutan array (Fisher-Yates)
+function acak(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// Ubah "KATA|petunjuk" menjadi objek
+function parseData(arr){return arr.map(s=>{const i=s.indexOf('|');return{w:s.slice(0,i).toUpperCase().replace(/[^A-Z]/g,''),c:s.slice(i+1)};});}
+
+// Menyusun satu kotak silang dari daftar kata. Mengembalikan entri yang berhasil ditempatkan.
+function susunTTS(daftar,batas){
+  const sel=new Map();            // "baris,kolom" -> {ch, A:bool, D:bool}
+  const entri=[];
+  let minR=0,maxR=0,minC=0,maxC=0;
+  const key=(r,c)=>r+','+c;
+
+  // Cek apakah kata boleh diletakkan; mengembalikan jumlah persilangan atau -1
+  function cek(w,r,c,dir){
+    const dr=dir==='D'?1:0, dc=dir==='A'?1:0;
+    const r2=r+dr*(w.length-1), c2=c+dc*(w.length-1);
+    const nMinR=Math.min(minR,r),nMaxR=Math.max(maxR,r2),nMinC=Math.min(minC,c),nMaxC=Math.max(maxC,c2);
+    if(nMaxR-nMinR+1>batas||nMaxC-nMinC+1>batas)return -1;
+    if(sel.has(key(r-dr,c-dc))||sel.has(key(r2+dr,c2+dc)))return -1;   // ujung harus kosong
+    let silang=0;
+    for(let i=0;i<w.length;i++){
+      const rr=r+dr*i,cc=c+dc*i,ada=sel.get(key(rr,cc));
+      if(ada){
+        if(ada.ch!==w[i])return -1;
+        if(dir==='A'?ada.A:ada.D)return -1;   // tidak boleh tumpang tindih searah
+        silang++;
+      }else{
+        // sel kosong: tetangga tegak lurus harus kosong agar tidak menempel
+        if(dir==='A'){if(sel.has(key(rr-1,cc))||sel.has(key(rr+1,cc)))return -1;}
+        else{if(sel.has(key(rr,cc-1))||sel.has(key(rr,cc+1)))return -1;}
+      }
+    }
+    return silang;
+  }
+  function taruh(it,r,c,dir){
+    const dr=dir==='D'?1:0, dc=dir==='A'?1:0;
+    for(let i=0;i<it.w.length;i++){
+      const rr=r+dr*i,cc=c+dc*i,k=key(rr,cc);
+      let s=sel.get(k);
+      if(!s){s={ch:it.w[i],A:false,D:false};sel.set(k,s);}
+      if(dir==='A')s.A=true;else s.D=true;
+    }
+    const r2=r+dr*(it.w.length-1),c2=c+dc*(it.w.length-1);
+    minR=Math.min(minR,r);maxR=Math.max(maxR,r2);minC=Math.min(minC,c);maxC=Math.max(maxC,c2);
+    entri.push({kata:it.w,tanya:it.c,arah:dir,br:r,kl:c});
+  }
+
+  const urut=acak(daftar).sort((a,b)=>b.w.length-a.w.length);   // kata terpanjang dulu
+  taruh(urut[0],0,0,'A');
+  let sisa=urut.slice(1),maju=true;
+  while(sisa.length&&maju){
+    maju=false;const gagal=[];
+    for(const it of sisa){
+      const opsi=[];
+      for(const [k,v] of sel){
+        const p=k.split(',');const er=+p[0],ec=+p[1];
+        for(let i=0;i<it.w.length;i++){
+          if(it.w[i]!==v.ch)continue;
+          if(!v.A){const s=cek(it.w,er,ec-i,'A');if(s>0)opsi.push({r:er,c:ec-i,dir:'A',s});}
+          if(!v.D){const s=cek(it.w,er-i,ec,'D');if(s>0)opsi.push({r:er-i,c:ec,dir:'D',s});}
+        }
+      }
+      if(opsi.length){
+        let best=null,bs=-1;
+        for(const o of opsi){const sk=o.s+Math.random()*1.6;if(sk>bs){bs=sk;best=o;}}
+        taruh(it,best.r,best.c,best.dir);maju=true;
+      }else gagal.push(it);
+    }
+    sisa=gagal;
+  }
+  // normalisasi koordinat ke 0
+  entri.forEach(e=>{e.br-=minR;e.kl-=minC;});
+  return{entri,H:maxR-minR+1,W:maxC-minC+1};
+}
+
+// Beri nomor soal berdasarkan urutan baris-kolom sel awal
+function beriNomor(entri){
+  const awal=new Map();
+  entri.forEach(e=>{const k=e.br+','+e.kl;if(!awal.has(k))awal.set(k,{r:e.br,c:e.kl,no:0});});
+  const lst=[...awal.values()].sort((a,b)=>a.r-b.r||a.c-b.c);
+  lst.forEach((p,i)=>{p.no=i+1;});
+  entri.forEach(e=>{e.no=awal.get(e.br+','+e.kl).no;});
+}
+
+// Pilih n kata acak dari pool, coba berkali-kali sampai semua tertempatkan
+function buatTTS(pool,n,batas){
+  const kandidat=[];let cadangan=null;
+  for(let t=0;t<900&&kandidat.length<8;t++){
+    const pilih=acak(pool).slice(0,n);
+    const h=susunTTS(pilih,batas);
+    if(h.entri.length===n)kandidat.push(h);
+    else if(!cadangan||h.entri.length>cadangan.entri.length)cadangan=h;
+  }
+  let hasil;
+  if(kandidat.length){
+    kandidat.sort((a,b)=>(a.H*a.W+Math.abs(a.H-a.W)*3)-(b.H*b.W+Math.abs(b.H-b.W)*3));
+    hasil=kandidat[0];
+  }else hasil=cadangan;
+  beriNomor(hasil.entri);
+  return hasil;
+}
+// </GENERATOR>
+
+/* =====================================================================
+   BAGIAN 3 — SISTEM PROTEKSI HAK CIPTA (LOCK CREDIT, Base64)
+   Teks kredit TIDAK ditulis di HTML; dirender dari Base64 + dicek hash.
+   Jika diubah/dihapus, kredit dipulihkan otomatis atau aplikasi terkunci.
+   ===================================================================== */
+const _KF=['aWRlIGRhbiBrb25zZXAgb2','xlaDogWmFpbmFsIEFiaWRp','biwgUy5QZCBAIHtZfQ=='];   // footer (Base64, dipecah)
+const _KH=['QXBsaWthc2kgaW5pIGRpcm','FuY2FuZyBvbGVoOiBaYWlu','YWwgQWJpZGluLCBTLlBk'];   // kalimat header (Base64, dipecah)
+const _HF=-150543884, _HH=222459427;                // sidik jari (hash) teks asli
+function _d(b){try{return atob(b);}catch(e){return '';}}
+function _h(s){let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}return h;}
+function _tF(){return _d(_KF.join('')).replace('{Y}',new Date().getFullYear());}
+function _tH(){return _d(_KH.join(''));}
+function _sah(){return _h(_d(_KF.join('')))===_HF&&_h(_d(_KH.join('')))===_HH;}
+let _kunciSibuk=false;
+function pasangKredit(){
+  if(_kunciSibuk)return true;_kunciSibuk=true;
+  try{
+    if(!_sah()){
+      document.body.innerHTML='<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#a32d2d"><h2>🔒 Aplikasi Terkunci</h2><p>Kredit pembuat aplikasi telah diubah. Gunakan versi asli aplikasi ini.</p></div>';
+      return false;
+    }
+    let f=document.getElementById('footerKredit');
+    if(!f){f=document.createElement('footer');f.id='footerKredit';f.className='ftr';document.body.appendChild(f);}
+    let h=document.getElementById('headerKredit');
+    if(!h){h=document.createElement('p');h.id='headerKredit';const t=document.querySelector('.hdr-teks')||document.getElementById('hdr')||document.body;t.appendChild(h);}
+    const tf=_tF(),th=_tH();
+    if(f.textContent!==tf)f.textContent=tf;
+    if(h.textContent!==th)h.textContent=th;
+    [f,h].forEach(el=>{
+      el.hidden=false;
+      if(el.getAttribute('style'))el.removeAttribute('style');
+      const cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)<0.5||cs.fontSize==='0px'){
+        el.style.setProperty('display','block','important');
+        el.style.setProperty('visibility','visible','important');
+        el.style.setProperty('opacity','1','important');
+        el.style.setProperty('font-size','13px','important');
+      }
+    });
+  }finally{_kunciSibuk=false;}
+  return true;
+}
+function aktifkanKunciKredit(){
+  if(!pasangKredit())return;
+  const mo=new MutationObserver(()=>{pasangKredit();});
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true});
+  setInterval(pasangKredit,1500);
+}
+
+/* =====================================================================
+   BAGIAN 4 — LOGIKA APLIKASI
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+let S={};   // status permainan
+let P=null; // status popup huruf
+
+function fmtWaktu(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function fmtDurasi(ms){const s=Math.round(ms/1000),m=Math.floor(s/60);return m>0?m+' menit '+(s%60)+' detik':s+' detik';}
+function namaArah(e){return(e.arah==='A'?'Mendatar ':'Menurun ')+e.no;}
+function tampilLayar(id){
+  ['vMulai','vMain','vHasil'].forEach(x=>$(x).classList.toggle('aktif',x===id));
+  document.body.classList.toggle('main-aktif',id==='vMain');
+  window.scrollTo(0,0);
+}
+
+/* ---------- Layar awal ---------- */
+let topikDipilih=null;
+function bangunTopik(){
+  const g=$('topikGrid');g.innerHTML='';
+  TOPIK.forEach(t=>{
+    const b=document.createElement('button');b.type='button';b.className='topik-btn';b.dataset.id=t.id;
+    b.innerHTML='<span class="ik">'+t.ikon+'</span><span>'+t.nama+'</span>';
+    b.onclick=()=>{topikDipilih=t.id;document.querySelectorAll('.topik-btn').forEach(x=>x.classList.toggle('on',x===b));$('pesanErr').textContent='';};
+    g.appendChild(b);
+  });
+}
+
+/* ---------- Mulai permainan ---------- */
+function mulaiDariForm(){
+  const nama=$('inNama').value.trim(),kelas=$('inKelas').value.trim(),err=$('pesanErr');
+  if(!nama){err.textContent='Nama wajib diisi.';$('inNama').focus();return;}
+  if(!kelas){err.textContent='Kelas wajib diisi.';$('inKelas').focus();return;}
+  if(!topikDipilih){err.textContent='Silakan pilih salah satu topik.';return;}
+  err.textContent='';
+  siapkanPermainan(nama,kelas,topikDipilih);
+}
+function siapkanPermainan(nama,kelas,idTopik){
+  clearInterval(S.timer);
+  const t=TOPIK.find(x=>x.id===idTopik);
+  const pool=parseData(t.data).filter(x=>x.w.length>=3&&x.w.length<=12);
+  const h=buatTTS(pool,10,15);
+  S={nama,kelas,topik:t,entri:h.entri,H:h.H,W:h.W,petak:new Map(),jawab:{},aktif:-1,selKey:null,mulai:0,timer:null,selesai:false,durasi:0};
+  // bangun peta petak
+  S.entri.forEach((e,i)=>{
+    e.keys=[];
+    for(let j=0;j<e.kata.length;j++){
+      const r=e.br+(e.arah==='D'?j:0),c=e.kl+(e.arah==='A'?j:0),k=r+','+c;
+      let p=S.petak.get(k);
+      if(!p){p={r,c,ch:e.kata[j],no:null,e:[]};S.petak.set(k,p);}
+      p.e.push(i);e.keys.push(k);
+    }
+    S.petak.get(e.keys[0]).no=e.no;
+  });
+  $('infoPeserta').textContent=nama+' · Kelas '+kelas+' · Kimia · '+t.nama;
+  $('cTotal').textContent=S.entri.length;
+  $('boxTanya').innerHTML='Ketuk salah satu kotak pada TTS untuk melihat pertanyaan dan mengisi jawaban.';
+  tampilLayar('vMain');
+  gambarGrid($('grid'),false);
+  bangunDaftarSoal();
+  segarGrid();
+  // waktu mulai berjalan setelah TTS tampil
+  S.mulai=Date.now();$('waktu').textContent='00:00';
+  S.timer=setInterval(()=>{$('waktu').textContent=fmtWaktu(Date.now()-S.mulai);},1000);
+}
+
+function hitungUkuran(){
+  // lebar tersedia dikurangi padding dan jarak antarkotak (2px) agar tidak terpotong di HP
+  const lebar=Math.min(window.innerWidth-50,700);
+  return Math.max(16,Math.min(46,Math.floor((lebar-2*(S.W-1))/S.W)));
+}
+function gambarGrid(el,review){
+  const u=hitungUkuran();
+  el.style.setProperty('--cell',u+'px');
+  el.style.gridTemplateColumns='repeat('+S.W+',var(--cell))';
+  el.style.gridTemplateRows='repeat('+S.H+',var(--cell))';
+  el.innerHTML='';
+  for(let r=0;r<S.H;r++){for(let c=0;c<S.W;c++){
+    const key=r+','+c,p=S.petak.get(key),d=document.createElement('div');
+    if(!p){d.className='kosong';el.appendChild(d);continue;}
+    d.className='petak';d.dataset.k=key;
+    if(p.no){const n=document.createElement('span');n.className='no';n.textContent=p.no;d.appendChild(n);}
+    const h=document.createElement('span');h.className='huruf';d.appendChild(h);
+    const u2=S.jawab[key]||'';
+    if(review){
+      if(u2===p.ch){d.classList.add('benar');h.textContent=u2;}
+      else if(u2){d.classList.add('salah');h.textContent=u2;}
+      else{d.classList.add('kunci');h.textContent=p.ch;}
+    }else{h.textContent=u2;d.onclick=()=>klikPetak(key);}
+    el.appendChild(d);
+  }}
+}
+function bangunDaftarSoal(){
+  ['A','D'].forEach(arah=>{
+    const ul=$(arah==='A'?'listA':'listD');ul.innerHTML='';
+    S.entri.map((e,i)=>({e,i})).filter(x=>x.e.arah===arah).sort((a,b)=>a.e.no-b.e.no).forEach(x=>{
+      const li=document.createElement('li');li.className='soal-item';li.dataset.i=x.i;
+      li.innerHTML='<span class="n">'+x.e.no+'.</span><span></span><span class="cek">✓</span>';
+      li.children[1].textContent=x.e.tanya+' ('+x.e.kata.length+' huruf)';
+      li.onclick=()=>pilihSoal(x.i);
+      ul.appendChild(li);
+    });
+  });
+}
+function terisiLengkap(e){return e.keys.every(k=>S.jawab[k]);}
+function jumlahTerjawab(){return S.entri.filter(terisiLengkap).length;}
+
+// Perbarui huruf di grid, tanda ✓ pada daftar, dan penghitung
+function segarGrid(){
+  document.querySelectorAll('#grid .petak').forEach(d=>{d.querySelector('.huruf').textContent=S.jawab[d.dataset.k]||'';});
+  document.querySelectorAll('.soal-item').forEach(li=>li.classList.toggle('terisi',terisiLengkap(S.entri[+li.dataset.i])));
+  $('cTerjawab').textContent=jumlahTerjawab();
+  sorot();
+}
+// Beri warna kotak aktif (kata terpilih) dan kotak terpilih
+function sorot(){
+  const e=S.aktif>=0?S.entri[S.aktif]:null,set=new Set(e?e.keys:[]);
+  document.querySelectorAll('#grid .petak').forEach(d=>{d.classList.toggle('aktif',set.has(d.dataset.k));d.classList.toggle('sel',d.dataset.k===S.selKey);});
+  document.querySelectorAll('.soal-item').forEach(li=>li.classList.toggle('on',+li.dataset.i===S.aktif));
+}
+function tampilTanya(){
+  if(S.aktif<0)return;
+  const e=S.entri[S.aktif];
+  $('boxTanya').innerHTML='<b></b> <span></span>';
+  $('boxTanya').children[0].textContent=namaArah(e)+':';
+  $('boxTanya').children[1].textContent=e.tanya+' ('+e.kata.length+' huruf)';
+}
+function klikPetak(key){
+  if(S.selesai)return;
+  const p=S.petak.get(key),es=p.e;let idx;
+  if(es.length===1)idx=es[0];
+  else if(es.includes(S.aktif))idx=(S.selKey===key)?es.find(x=>x!==S.aktif):S.aktif;
+  else idx=es.find(x=>S.entri[x].arah==='A');
+  if(idx===undefined)idx=es[0];
+  S.aktif=idx;S.selKey=key;sorot();tampilTanya();bukaPopup(idx,key);
+}
+function pilihSoal(i){
+  if(S.selesai)return;
+  const e=S.entri[i];let k=e.keys.find(x=>!S.jawab[x])||e.keys[0];
+  S.aktif=i;S.selKey=k;sorot();tampilTanya();bukaPopup(i,k);
+}
+
+/* ---------- Popup pilih huruf ---------- */
+function buatOpsi(benar){
+  const abj='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(x=>x!==benar);
+  return acak([benar].concat(acak(abj).slice(0,9)));   // 10 huruf, salah satunya kunci
+}
+function bukaPopup(idx,selKey){
+  const e=S.entri[idx],temp=e.keys.map(k=>S.jawab[k]||'');
+  let pos=selKey?e.keys.indexOf(selKey):-1;
+  if(pos<0){pos=temp.findIndex(x=>!x);if(pos<0)pos=0;}
+  P={idx,selKey:selKey||e.keys[0],temp,pos,opsi:{}};
+  gambarPopup();
+  $('popHuruf').classList.add('buka');
+}
+function simpanTemp(){
+  const e=S.entri[P.idx];
+  P.temp.forEach((ch,i)=>{const k=e.keys[i];if(ch)S.jawab[k]=ch;else delete S.jawab[k];});
+}
+function gambarPopup(){
+  const e=S.entri[P.idx];
+  $('pJudul').textContent=namaArah(e)+' · '+e.kata.length+' huruf';
+  $('pTanya').textContent=e.tanya;
+  // tab arah jika kotak berada pada dua kata
+  const tabs=$('pTabs');tabs.innerHTML='';
+  const pk=S.petak.get(P.selKey);
+  if(pk&&pk.e.length>1){
+    pk.e.forEach(i=>{
+      const b=document.createElement('button');b.type='button';b.className='tab'+(i===P.idx?' on':'');
+      b.textContent=(S.entri[i].arah==='A'?'➡ ':'⬇ ')+namaArah(S.entri[i]);
+      b.onclick=()=>{if(i===P.idx)return;simpanTemp();S.aktif=i;segarGrid();tampilTanya();bukaPopup(i,P.selKey);};
+      tabs.appendChild(b);
+    });
+    tabs.style.display='flex';
+  }else tabs.style.display='none';
+  // kotak jawaban + ikon reset tiap huruf
+  const sl=$('pSlots');sl.innerHTML='';
+  e.keys.forEach((k,i)=>{
+    const w=document.createElement('div');w.className='slot'+(i===P.pos?' cur':'');
+    const h=document.createElement('div');h.className='sl-h';h.textContent=P.temp[i]||'';
+    h.onclick=()=>{P.pos=i;gambarPopup();};
+    const r=document.createElement('button');r.type='button';r.className='sl-r';r.title='Hapus huruf ini';r.textContent='↺';
+    r.onclick=ev=>{ev.stopPropagation();P.temp[i]='';P.pos=i;gambarPopup();};
+    w.appendChild(h);w.appendChild(r);sl.appendChild(w);
+  });
+  // tandai kotak yang sedang diisi pada grid
+  S.selKey=e.keys[P.pos];sorot();
+  // 10 huruf acak untuk kotak aktif
+  if(!P.opsi[P.pos])P.opsi[P.pos]=buatOpsi(e.kata[P.pos]);
+  $('pLabel').textContent='Pilih huruf untuk kotak ke-'+(P.pos+1)+' dari '+e.kata.length;
+  const op=$('pOpsi');op.innerHTML='';
+  P.opsi[P.pos].forEach(ch=>{
+    const b=document.createElement('button');b.type='button';b.textContent=ch;
+    if(P.temp[P.pos]===ch)b.className='dp';
+    b.onclick=()=>pilihHuruf(ch);
+    op.appendChild(b);
+  });
+}
+function pilihHuruf(ch){
+  const n=P.temp.length;
+  P.temp[P.pos]=ch;
+  // otomatis bergeser ke kotak kosong berikutnya
+  let nx=-1;
+  for(let j=P.pos+1;j<n;j++){if(!P.temp[j]){nx=j;break;}}
+  if(nx<0){for(let j=0;j<n;j++){if(!P.temp[j]){nx=j;break;}}}
+  if(nx>=0)P.pos=nx;else if(P.pos<n-1)P.pos++;
+  gambarPopup();
+}
+function tutupPopup(){$('popHuruf').classList.remove('buka');P=null;}
+
+/* ---------- Selesai ---------- */
+function tanyaSelesai(){
+  const ya=jumlahTerjawab(),tot=S.entri.length;
+  $('kYa').textContent=ya;$('kTdk').textContent=tot-ya;
+  const bel=S.entri.filter(e=>!terisiLengkap(e)).sort((a,b)=>a.arah.localeCompare(b.arah)||a.no-b.no).map(namaArah);
+  $('kDetail').textContent=bel.length?'Belum terjawab: '+bel.join(', '):'Semua soal sudah terjawab.';
+  $('popSelesai').classList.add('buka');
+}
+function motivasi(s){
+  if(s===100)return['🏆','Luar biasa!','Sempurna! Kamu menguasai materi ini dengan sangat baik. Pertahankan semangat belajarmu!'];
+  if(s>=80)return['🌟','Hebat!','Pemahamanmu sudah sangat baik. Sedikit lagi menuju nilai sempurna, ayo terus berlatih!'];
+  if(s>=60)return['👍','Bagus!','Kamu sudah di jalur yang tepat. Baca kembali konsep materi lalu coba lagi untuk hasil lebih baik.'];
+  if(s>=40)return['💪','Tetap semangat!','Jangan menyerah! Pelajari konsep materinya, kamu pasti bisa meningkatkan skormu.'];
+  if(s>=20)return['📘','Ayo belajar lagi!','Setiap kesalahan adalah kesempatan belajar. Baca materinya dan coba kembali, ya!'];
+  return['🌱','Jangan putus asa!','Awal yang baik untuk belajar. Mulailah dari konsep materi, lalu coba lagi pelan-pelan.'];
+}
+function akhiri(){
+  clearInterval(S.timer);S.durasi=Date.now()-S.mulai;S.selesai=true;
+  $('popSelesai').classList.remove('buka');tutupPopup();
+  let benar=0,salah=0,kosong=0;
+  S.entri.forEach(e=>{
+    const isi=e.keys.map(k=>S.jawab[k]||'').join('');
+    if(isi.length<e.kata.length)kosong++;else if(isi===e.kata)benar++;else salah++;
+  });
+  const tot=S.entri.length,skor=Math.round(benar/tot*100);
+  S.hasil={benar,salah,kosong,skor};
+  $('hNama').textContent=S.nama;$('hKelas').textContent=S.kelas;$('hTopik').textContent=S.topik.nama;
+  $('hDurasi').textContent=fmtDurasi(S.durasi);
+  $('hBenar').textContent=benar;$('hSalah').textContent=salah;$('hKosong').textContent=kosong;
+  $('hSkor').textContent=skor;$('skorBulat').style.setProperty('--s',skor);
+  const m=motivasi(skor);
+  $('hMotivasi').innerHTML='<span class="em">'+m[0]+'</span><b>'+m[1]+'</b><br>'+m[2];
+  tampilLayar('vHasil');
+  gambarGrid($('gridHasil'),true);
+  // Kirim hasil ke Google Sheets (hanya jalan saat dibuka lewat Apps Script; di luar itu dilewati)
+  try{
+    if(window.google&&google.script&&google.script.run){
+      google.script.run.withFailureHandler(function(){}).simpanHasil({
+        nama:S.nama,kelas:S.kelas,mapel:'Kimia',topik:S.topik.nama,
+        benar:benar,salah:salah,kosong:kosong,skor:skor,durasiDetik:Math.round(S.durasi/1000)
+      });
+    }
+  }catch(e){}
+  // daftar pembahasan
+  const rv=$('reviewList');rv.innerHTML='';
+  S.entri.slice().sort((a,b)=>a.arah.localeCompare(b.arah)||a.no-b.no).forEach(e=>{
+    const isi=e.keys.map(k=>S.jawab[k]||'').join('');
+    let st,cl;
+    if(isi.length<e.kata.length){st='Belum dijawab';cl='k';}else if(isi===e.kata){st='Benar ✔';cl='b';}else{st='Salah ✘';cl='s';}
+    const d=document.createElement('div');d.className='rev-item';
+    const a=document.createElement('div');a.innerHTML='<b></b> <span></span>';
+    a.children[0].textContent=namaArah(e)+'.';a.children[1].textContent=e.tanya;
+    const b=document.createElement('div');
+    b.innerHTML='Jawaban benar: <b></b> &nbsp;|&nbsp; Jawabanmu: <span></span> &nbsp;<span class="st '+cl+'"></span>';
+    b.querySelector('b').textContent=e.kata;
+    b.children[1].textContent=isi||'(kosong)';
+    b.querySelector('.st').textContent=st;
+    d.appendChild(a);d.appendChild(b);rv.appendChild(d);
+  });
+}
+
+/* ---------- Materi ---------- */
+function bukaMateri(idTopik){
+  const t=TOPIK.find(x=>x.id===idTopik);if(!t)return;
+  $('mJudul').textContent='📖 Konsep Materi — '+t.nama;
+  $('mIsi').innerHTML=t.materi;
+  $('mIsi').scrollTop=0;
+  $('popMateri').classList.add('buka');
+}
+
+/* ---------- Kembali ke halaman awal ---------- */
+function keHalamanAwal(){
+  clearInterval(S.timer);
+  $('popHuruf').classList.remove('buka');
+  $('popSelesai').classList.remove('buka');
+  $('popKembali').classList.remove('buka');
+  $('popMateri').classList.remove('buka');
+  P=null;
+  if(S.nama){$('inNama').value=S.nama;$('inKelas').value=S.kelas;}
+  tampilLayar('vMulai');
+}
+
+/* ---------- Inisialisasi ---------- */
+function init(){
+  aktifkanKunciKredit();
+  bangunTopik();
+  $('btnMulai').onclick=mulaiDariForm;
+  $('btnMateriAwal').onclick=()=>{if(!topikDipilih){$('pesanErr').textContent='Pilih topik terlebih dahulu untuk membuka materi.';return;}bukaMateri(topikDipilih);};
+  $('btnMateriMain').onclick=()=>bukaMateri(S.topik.id);
+  $('btnMateriHasil').onclick=()=>bukaMateri(S.topik.id);
+  $('mTutup').onclick=()=>$('popMateri').classList.remove('buka');
+  $('mKembali').onclick=()=>$('popMateri').classList.remove('buka');   // kembali ke halaman yang membuka materi
+  $('btnKembaliMain').onclick=()=>$('popKembali').classList.add('buka');
+  $('bBatal').onclick=()=>$('popKembali').classList.remove('buka');
+  $('bYa').onclick=keHalamanAwal;
+  $('btnKembaliHasil').onclick=keHalamanAwal;
+  $('btnSelesai').onclick=tanyaSelesai;
+  $('kBatal').onclick=()=>$('popSelesai').classList.remove('buka');
+  $('kYaBtn').onclick=akhiri;
+  $('pTutup').onclick=tutupPopup;
+  $('pBatal').onclick=tutupPopup;
+  $('pOk').onclick=()=>{simpanTemp();tutupPopup();segarGrid();};
+  $('btnUlang').onclick=()=>siapkanPermainan(S.nama,S.kelas,S.topik.id);
+  $('btnBeranda').onclick=keHalamanAwal;
+  window.addEventListener('resize',()=>{
+    if(!S.W)return;
+    const u=hitungUkuran()+'px';
+    ['grid','gridHasil'].forEach(id=>{const g=$(id);if(g)g.style.setProperty('--cell',u);});
+  });
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
